@@ -420,11 +420,28 @@
             return Number(num).toLocaleString('id-ID');
         }
 
-        // Dedicated WhatsApp Order Action to 085831081204
-        function orderViaWA(name, price, isIndent = false) {
-            const formattedPrice = formatRupiah(price);
+        // URL Google Apps Script Database Baru
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbyM0-Wzc2iAEt7zaXWKqjWt2AicXu3PuAfgq6qy86duxiiqZvy5AN28o8UxGUtJ7TYiMA/exec";
+
+        // Fitur Pemesanan via WA + Otomatis Potong Stok 1 Unit
+        function orderViaWA(id, isIndent = false) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+
+            // Jika produk ready stok, kurangi stok 1 unit di aplikasi dan sync ke database
+            if (item.stock > 0 && !isIndent) {
+                item.stock = Math.max(0, Number(item.stock) - 1);
+                saveProductsToLocal();
+                pushProductToCloud(item);
+                syncToGAS();
+                renderCatalog();
+                if (isAdminLoggedIn) renderAdminTable();
+                showToast(`Pesan berhasil! Stok ${item.name} berkurang 1 (Sisa: ${item.stock})`, 'success');
+            }
+
+            const formattedPrice = formatRupiah(item.price);
             const statusText = isIndent ? "INDENT / PRE-ORDER" : "READY STOK";
-            const text = `Halo Admin Daka Payment, saya mau pesan LCD:\n\n*Produk:* ${name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n\nApakah stok masih ada? Terima kasih.`;
+            const text = `Halo Admin Daka Payment, saya mau pesan LCD:\n\n*Produk:* ${item.name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n*Sisa Stok Saat Ini:* ${item.stock} unit\n\nApakah stok masih tersedia? Terima kasih.`;
             const encodedText = encodeURIComponent(text);
             const cleanNumber = '6285831081204'; // Dedicated WA Admin Daka Payment
             window.open(`https://wa.me/${cleanNumber}?text=${encodedText}`, '_blank');
@@ -483,6 +500,10 @@
             loadSettings();
             loadProductsFromLocal();
             renderCatalog();
+            fetchFromGAS();
+            
+            // Auto Sync Periodik dari Google Sheets setiap 8 detik agar semua HP serentak update
+            setInterval(fetchFromGAS, 8000);
         };
 
         function loadSettings() {
@@ -508,6 +529,46 @@
             localStorage.setItem('daka_lcd_products', JSON.stringify(products));
         }
 
+        // --- GOOGLE APPS SCRIPT SYNC ---
+        async function fetchFromGAS() {
+            if (!GAS_URL) return;
+            try {
+                const res = await fetch(GAS_URL + '?t=' + Date.now());
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    products = data.map(item => ({
+                        id: String(item.id || ('lcd-' + Math.random())),
+                        name: String(item.name || ''),
+                        brand: String(item.brand || 'Lainnya'),
+                        quality: String(item.quality || ''),
+                        price: Number(item.price) || 0,
+                        stock: Number(item.stock) || 0,
+                        notes: String(item.notes || '')
+                    }));
+                    saveProductsToLocal();
+                    renderCatalog();
+                    if (isAdminLoggedIn) renderAdminTable();
+                    updateSyncBadge(true, "Live Cloud");
+                }
+            } catch(e) {
+                console.warn("GAS Sync fetch error:", e);
+            }
+        }
+
+        async function syncToGAS() {
+            if (!GAS_URL) return;
+            try {
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'save', data: products })
+                });
+                updateSyncBadge(true, "Live Cloud");
+            } catch(e) {
+                console.error("Gagal simpan ke GAS:", e);
+            }
+        }
+
         // --- CLOUD REALTIME SYNC (FIREBASE SDK) ---
         window.initCloudSync = function() {
             if (!window.db) return;
@@ -525,7 +586,7 @@
                             saveProductsToLocal();
                             renderCatalog();
                             if (isAdminLoggedIn) renderAdminTable();
-                            updateSyncBadge(true, "Cloud Live");
+                            updateSyncBadge(true, "Live Cloud");
                         } else {
                             // Seed initial items if cloud DB is completely empty
                             syncAllProductsToCloud();
@@ -541,28 +602,31 @@
         };
 
         async function pushProductToCloud(product) {
-            if (!window.db || !window.auth?.currentUser) return;
-            try {
-                const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-                const docRef = doc(window.db, 'artifacts', window.fbAppId, 'public', 'data', 'lcd_products', product.id);
-                await setDoc(docRef, product);
-                updateSyncBadge(true, "Cloud Live");
-            } catch(e) {
-                console.error("Gagal push ke Cloud DB:", e);
+            if (window.db && window.auth?.currentUser) {
+                try {
+                    const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    const docRef = doc(window.db, 'artifacts', window.fbAppId, 'public', 'data', 'lcd_products', product.id);
+                    await setDoc(docRef, product);
+                } catch(e) {
+                    console.error("Gagal push ke Cloud DB:", e);
+                }
             }
+            syncToGAS();
         }
 
         async function syncAllProductsToCloud() {
-            if (!window.db || !window.auth?.currentUser) return;
-            try {
-                const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-                for (const item of products) {
-                    const docRef = doc(window.db, 'artifacts', window.fbAppId, 'public', 'data', 'lcd_products', item.id);
-                    await setDoc(docRef, item);
+            if (window.db && window.auth?.currentUser) {
+                try {
+                    const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    for (const item of products) {
+                        const docRef = doc(window.db, 'artifacts', window.fbAppId, 'public', 'data', 'lcd_products', item.id);
+                        await setDoc(docRef, item);
+                    }
+                } catch(e) {
+                    console.error("Sync error:", e);
                 }
-            } catch(e) {
-                console.error("Sync error:", e);
             }
+            syncToGAS();
         }
 
         function updateSyncBadge(isOnline, text) {
@@ -872,12 +936,12 @@
                             </div>
 
                             ${item.stock > 0 ? `
-                                <button onclick="orderViaWA('${escapeHtml(item.name)}', ${item.price})" class="w-full py-1.5 royal-gradient active:opacity-90 text-white font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 shadow-md">
+                                <button onclick="orderViaWA('${item.id}')" class="w-full py-1.5 royal-gradient active:opacity-90 text-white font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 shadow-md">
                                     <i class="fa-brands fa-whatsapp text-xs"></i>
                                     <span>Pesan</span>
                                 </button>
                             ` : `
-                                <button onclick="orderViaWA('${escapeHtml(item.name)}', ${item.price}, true)" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
+                                <button onclick="orderViaWA('${item.id}', true)" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
                                     <i class="fa-solid fa-clock-rotate-left text-amber-600 text-[10px]"></i>
                                     <span>Indent WA</span>
                                 </button>
