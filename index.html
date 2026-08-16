@@ -380,7 +380,7 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">URL Google Apps Script Web App</label>
-                    <input type="url" id="sheetScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    <input type="url" id="sheetScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycbzrQr61vZnUnoZQW-L0MaGLuNrsDWiOq-aSloRyKSc0FWTEjjiJC0SMV-8QW5eJtZIESQ/exec" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs outline-none">
                     <p class="text-[11px] text-slate-500 mt-1">Tempelkan Web App URL dari hasil deploy Google Apps Script Anda.</p>
                 </div>
 
@@ -417,6 +417,12 @@
     <div id="toastContainer" class="fixed bottom-16 right-4 left-4 sm:left-auto sm:w-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
+        // ==============================================================================
+        // CONFIG UTAMA: TEMPELKAN URL GOOGLE APPS SCRIPT ANDA DI SINI
+        // Agar SEMUA HP yang membuka link GitHub Pages langsung otomatis sinkron!
+        // ==============================================================================
+        const DEFAULT_SHEET_URL = ""; // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+
         // --- HELPER UTILITIES ---
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -497,6 +503,16 @@
             loadSettings();
             loadProducts();
             renderCatalog();
+
+            // Auto-Sync Otomatis tiap 15 detik agar HP lain langsung update tanpa perlu refresh
+            setInterval(() => {
+                if (googleSheetUrl) syncDataFromSheet(true); // silent sync
+            }, 15000);
+
+            // Auto-Sync saat HP dinyalakan kembali / tab fokus
+            window.addEventListener('focus', () => {
+                if (googleSheetUrl) syncDataFromSheet(true);
+            });
         };
 
         function loadSettings() {
@@ -506,7 +522,12 @@
             const savedSheetUrl = localStorage.getItem('daka_sheet_url');
             if (savedSheetUrl) {
                 googleSheetUrl = savedSheetUrl;
-                document.getElementById('sheetScriptUrlInput').value = savedSheetUrl;
+            } else if (DEFAULT_SHEET_URL) {
+                googleSheetUrl = DEFAULT_SHEET_URL;
+            }
+
+            if (googleSheetUrl) {
+                document.getElementById('sheetScriptUrlInput').value = googleSheetUrl;
                 updateSyncBadge(true, "Sheet Active");
             } else {
                 updateSyncBadge(false, "Mode Lokal");
@@ -544,10 +565,10 @@
         }
 
         // --- GOOGLE SHEETS SYNC ENGINE ---
-        async function syncDataFromSheet() {
+        async function syncDataFromSheet(isSilent = false) {
             if (!googleSheetUrl) return;
 
-            updateSyncBadge(true, "Syncing...");
+            if (!isSilent) updateSyncBadge(true, "Syncing...");
             try {
                 const res = await fetch(googleSheetUrl);
                 const data = await res.json();
@@ -565,11 +586,11 @@
                     renderCatalog();
                     if (isAdminLoggedIn) renderAdminTable();
                     updateSyncBadge(true, "Sheet Synced");
-                    showToast("Stok diperbarui dari Google Sheet!", "success");
+                    if (!isSilent) showToast("Stok diperbarui dari Google Sheet!", "success");
                 }
             } catch (err) {
                 console.error("Gagal sync sheet:", err);
-                updateSyncBadge(false, "Sheet Offline");
+                if (!isSilent) updateSyncBadge(false, "Sheet Offline");
             }
         }
 
@@ -580,7 +601,7 @@
                 await fetch(googleSheetUrl, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'save', data: products })
                 });
                 updateSyncBadge(true, "Sheet Synced");
