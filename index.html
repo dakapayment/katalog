@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DAKA PAYMENT - Katalog Stok LCD Handphone</title>
+    
+    <!-- Meta Tags untuk Preview WhatsApp & Media Sosial di GitHub Pages -->
+    <meta name="description" content="Katalog Stok LCD HP Realtime Daka Payment. Cek stok iPhone, Samsung, Xiaomi, OPPO, Vivo, Realme, dan Infinix secara online.">
+    <meta property="og:title" content="DAKA PAYMENT - Katalog Stok LCD Handphone">
+    <meta property="og:description" content="Cek ketersediaan stok LCD HP secara realtime. Harga grosir & garansi pasang.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter / Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-header {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .pb-safe {
+            padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col pb-safe select-none">
+
+    <!-- APP HEADER (MOBILE OPTIMIZED FOR GITHUB PAGES) -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-800/80 shadow-lg">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Secret Trigger Logo & Brand Name (Tap 5x) -->
+            <div onclick="handleSecretClick()" class="flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform" title="Ketuk 5 kali untuk masuk Admin">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-indigo-500/20">
+                    <i class="fa-solid fa-microchip text-sm"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-base tracking-tight text-white">
+                            DAKA PAYMENT
+                        </h1>
+                        <span class="text-[9px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.2 rounded-md">LCD</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-medium leading-none">Ketuk logo 5x untuk Admin</p>
+                </div>
+            </div>
+
+            <!-- Header Action Badges -->
+            <div class="flex items-center gap-2">
+                <div id="syncBadge" class="flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
+                    <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                    <span id="syncStatusText">Local</span>
+                </div>
+
+                <button id="adminNavBtn" onclick="openAdminPanelModal()" class="hidden w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-semibold shadow-md active:scale-95">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="flex-grow max-w-md w-full mx-auto px-3.5 py-3.5 flex flex-col gap-3.5">
+
+        <!-- STICKY SEARCH & FILTER BAR -->
+        <section class="flex flex-col gap-2.5 sticky top-[57px] z-30 bg-slate-950/95 py-1 backdrop-blur-md">
+            <!-- Search Bar -->
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="searchInput" oninput="filterProducts()" 
+                    placeholder="Cari Tipe HP (iPhone 11, OLED, Crown)..." 
+                    class="w-full bg-slate-900 border border-slate-800 focus:border-brand-500 text-white pl-9 pr-8 py-2.5 rounded-xl text-xs placeholder-slate-500 outline-none shadow-inner">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Brand Filter Horizontal Scroll Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 scroll-smooth">
+                <button onclick="setBrandFilter('ALL')" class="brand-chip active-chip px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+                    Semua
+                </button>
+                <button onclick="setBrandFilter('iPhone')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    iPhone
+                </button>
+                <button onclick="setBrandFilter('Samsung')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    Samsung
+                </button>
+                <button onclick="setBrandFilter('Xiaomi')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    Xiaomi/Poco
+                </button>
+                <button onclick="setBrandFilter('OPPO')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    OPPO
+                </button>
+                <button onclick="setBrandFilter('Vivo')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    Vivo
+                </button>
+                <button onclick="setBrandFilter('Realme')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    Realme
+                </button>
+                <button onclick="setBrandFilter('Infinix')" class="brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800">
+                    Infinix
+                </button>
+            </div>
+
+            <!-- Filter Status Pill Bar -->
+            <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+                <div class="flex items-center gap-1.5">
+                    <span>Status:</span>
+                    <select id="stockFilter" onchange="filterProducts()" class="bg-slate-900 border border-slate-800 text-slate-200 text-[11px] rounded-md px-2 py-0.5 outline-none font-medium">
+                        <option value="ALL">Semua Stok</option>
+                        <option value="READY">Ready</option>
+                        <option value="LIMIT">Sisa Tipis (≤3)</option>
+                        <option value="EMPTY">Habis</option>
+                    </select>
+                </div>
+                <div>Total: <b id="productCount" class="text-indigo-400">0</b> tipe</div>
+            </div>
+        </section>
+
+        <!-- PRODUCT CATALOG (MOBILE 2-COLUMN GRID) -->
+        <section>
+            <div id="productGrid" class="grid grid-cols-2 gap-2.5">
+                <!-- Dynamic Content Rendered Here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-12 text-center text-slate-500">
+                <div class="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center text-xl text-slate-600 mb-2">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="text-slate-300 font-bold text-xs mb-0.5">Stok Tidak Ditemukan</h3>
+                <p class="text-[10px] text-slate-500 max-w-[200px]">Ganti kata kunci atau reset filter merk HP.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 border-t border-slate-800 backdrop-blur-lg">
+        <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5 text-center">
+            <button onclick="resetAllFilters()" class="flex flex-col items-center justify-center py-1 text-brand-500 font-bold">
+                <i class="fa-solid fa-store text-base mb-0.5"></i>
+                <span class="text-[10px]">Katalog</span>
+            </button>
+            <button onclick="setQuickStockFilter('READY')" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-emerald-400 font-medium active:scale-95">
+                <i class="fa-solid fa-boxes-stacked text-base mb-0.5"></i>
+                <span class="text-[10px]">Stok Ready</span>
+            </button>
+            <button onclick="focusSearchInput()" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-indigo-400 font-medium active:scale-95">
+                <i class="fa-solid fa-magnifying-glass text-base mb-0.5"></i>
+                <span class="text-[10px]">Cari LCD</span>
+            </button>
+            <button onclick="handleSecretClick()" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-cyan-400 font-medium active:scale-95">
+                <i class="fa-solid fa-user-gear text-base mb-0.5"></i>
+                <span class="text-[10px]">Admin (5x)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- SECRET ADMIN AUTH MODAL (MOBILE BOTTOM SHEET STYLE) -->
+    <div id="adminAuthModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
+            <button onclick="closeAdminAuthModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 bg-indigo-500/10 border border-indigo-500/30 rounded-2xl text-indigo-400 flex items-center justify-center text-xl mx-auto mb-2">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="text-lg font-bold text-white">Akses Admin Daka Payment</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">Masukkan PIN keamanan untuk atur stok.</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="adminPinInput" maxlength="6" inputmode="numeric" placeholder="PIN (Default: 1234)" 
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-center tracking-widest text-xl font-bold text-white py-3 rounded-xl outline-none">
+                </div>
+
+                <div id="authErrorMsg" class="hidden text-xs text-red-400 text-center font-medium bg-red-500/10 py-1.5 rounded-lg border border-red-500/20">
+                    PIN Salah! Coba lagi.
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 text-white font-bold text-xs py-3.5 rounded-xl shadow-lg active:scale-95 transition-all">
+                    Masuk Mode Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL MOBILE DRAWER -->
+    <div id="adminPanelModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col">
+        <!-- Admin Header Mobile -->
+        <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-xs text-white">Admin Stok LCD</h2>
+                    <p class="text-[10px] text-slate-400">Daka Payment Manager</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button onclick="exportDataJSON()" class="p-2 bg-slate-800 text-slate-300 text-xs rounded-lg border border-slate-700" title="Ekspor Data JSON">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="openGoogleSheetModal()" class="px-2.5 py-1.5 bg-slate-800 text-emerald-400 text-[11px] font-semibold rounded-lg border border-slate-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Google Sheet</span>
+                </button>
+                <button onclick="closeAdminPanelModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Admin Mobile Content -->
+        <div class="flex-grow overflow-y-auto p-3.5 max-w-md w-full mx-auto space-y-3.5">
+            
+            <!-- Quick Stats Mobile -->
+            <div class="grid grid-cols-4 gap-2">
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-center">
+                    <p class="text-[9px] font-medium text-slate-400">Tipe</p>
+                    <p id="statTotalItems" class="text-sm font-extrabold text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-center">
+                    <p class="text-[9px] font-medium text-slate-400">Unit</p>
+                    <p id="statTotalStock" class="text-sm font-extrabold text-indigo-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-center">
+                    <p class="text-[9px] font-medium text-slate-400">Tipis</p>
+                    <p id="statLowStock" class="text-sm font-extrabold text-amber-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-center">
+                    <p class="text-[9px] font-medium text-slate-400">Habis</p>
+                    <p id="statOutOfStock" class="text-sm font-extrabold text-red-400 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Admin Action Bar Mobile -->
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                <div class="relative flex-grow">
+                    <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Cari di admin..." 
+                        class="w-full bg-slate-950 border border-slate-800 text-white pl-3 pr-2 py-1.5 rounded-lg text-xs outline-none">
+                </div>
+                <button onclick="openAddProductModal()" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tambah</span>
+                </button>
+                <button onclick="syncDataFromSheet()" class="p-1.5 bg-slate-800 text-slate-300 rounded-lg text-xs border border-slate-700 shrink-0" title="Sync Sheet">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
+
+            <!-- Admin Mobile Cards List -->
+            <div id="adminCardList" class="space-y-2">
+                <!-- Mobile Admin Product List Rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADD / EDIT PRODUCT -->
+    <div id="productFormModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeProductFormModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 id="formModalTitle" class="text-lg font-bold text-white mb-4">Tambah Stok LCD Baru</h3>
+
+            <form onsubmit="saveProductForm(event)" class="space-y-4">
+                <input type="hidden" id="editProductId">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nama / Model LCD *</label>
+                    <input type="text" id="formName" required placeholder="Contoh: LCD iPhone 11 Crown Fullset" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Merk / Brand *</label>
+                        <select id="formBrand" required class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                            <option value="iPhone">iPhone</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Xiaomi">Xiaomi / Poco</option>
+                            <option value="OPPO">OPPO</option>
+                            <option value="Vivo">Vivo</option>
+                            <option value="Realme">Realme</option>
+                            <option value="Infinix">Infinix / Tecno</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Kualitas / Type *</label>
+                        <input type="text" id="formQuality" required placeholder="Original / OLED / Incell / Crown" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Harga Jual (Rp) *</label>
+                        <input type="number" id="formPrice" required placeholder="450000" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Jumlah Stok Unit *</label>
+                        <input type="number" id="formStock" required min="0" placeholder="10" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Catatan / Garansi (Opsional)</label>
+                    <input type="text" id="formNotes" placeholder="Garansi Tes 7 Hari / Non-Frame" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 text-white px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeProductFormModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold">Simpan Stok</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GOOGLE SHEETS SETTINGS MODAL -->
+    <div id="googleSheetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 w-full max-w-2xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeGoogleSheetModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-file-excel"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hubungkan Database & WhatsApp</h3>
+                    <p class="text-xs text-slate-400">Atur URL Google Apps Script dan Nomor Pemesanan toko Daka Payment.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">URL Google Apps Script Web App</label>
+                    <input type="url" id="sheetScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Tempelkan Web App URL dari hasil deploy Google Apps Script Anda.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nomor WhatsApp Daka Payment (Order)</label>
+                    <input type="text" id="waNumberInput" placeholder="6281234567890" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Gunakan kode negara tanpa tanda + (Contoh: 6281234567890).</p>
+                </div>
+
+                <!-- Tutorial Section -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs space-y-2">
+                    <h4 class="font-bold text-indigo-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Petunjuk Google Sheets Backend:
+                    </h4>
+                    <ol class="list-decimal list-inside text-slate-400 space-y-1 text-[11px] leading-relaxed">
+                        <li>Buka Google Sheets > Menu <strong>Ekstensi > Apps Script</strong>.</li>
+                        <li>Paste kode dari file <code>Code.gs</code> lalu simpan.</li>
+                        <li>Klik <strong>Deploy > New Deployment</strong> > Jenis <strong>Web App</strong>.</li>
+                        <li>Who has access: <strong>Anyone (Siapa saja)</strong>.</li>
+                        <li>Salin Web App URL dan tempelkan pada kolom di atas.</li>
+                    </ol>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGoogleSheetModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Tutup</button>
+                    <button type="button" onclick="saveGoogleSheetSettings()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold">Simpan & Hubungkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-16 right-4 left-4 sm:left-auto sm:w-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // --- HELPER UTILITIES ---
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatRupiah(num) {
+            if (isNaN(num) || num === null || num === undefined) return '0';
+            return Number(num).toLocaleString('id-ID');
+        }
+
+        function orderViaWA(name, price, isIndent = false) {
+            const formattedPrice = formatRupiah(price);
+            const statusText = isIndent ? "INDENT / PRE-ORDER" : "READY";
+            const text = `Halo Daka Payment, saya mau pesan LCD:\n\n*Produk:* ${name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n\nApakah stok masih tersedia?`;
+            const encodedText = encodeURIComponent(text);
+            const cleanNumber = (typeof waNumber !== 'undefined' && waNumber ? waNumber : '6281234567890').replace(/[^0-9]/g, '');
+            window.open(`https://wa.me/${cleanNumber}?text=${encodedText}`, '_blank');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            
+            const toast = document.createElement('div');
+            let bgColor = 'bg-slate-900 border-slate-700 text-slate-200';
+            let icon = 'fa-info-circle text-indigo-400';
+            
+            if (type === 'success') {
+                bgColor = 'bg-emerald-950/90 border-emerald-700/80 text-emerald-200';
+                icon = 'fa-circle-check text-emerald-400';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-950/90 border-red-700/80 text-red-200';
+                icon = 'fa-triangle-exclamation text-red-400';
+            }
+
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border ${bgColor} backdrop-blur-md shadow-xl text-xs font-semibold pointer-events-auto transition-opacity duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- INITIAL STATE & DEFAULT MOCK DATA ---
+        const DEFAULT_PRODUCTS = [
+            { id: "lcd-1", name: "LCD iPhone 11 Fullset Crown", brand: "iPhone", quality: "Original Crown", price: 450000, stock: 8, notes: "Garansi Tes 7 Hari" },
+            { id: "lcd-2", name: "LCD iPhone 12 / 12 Pro Incell JK", brand: "iPhone", quality: "Incell High", price: 520000, stock: 3, notes: "Truetone Active Support" },
+            { id: "lcd-3", name: "LCD Samsung A51 (A515) Super AMOLED", brand: "Samsung", quality: "Super AMOLED", price: 680000, stock: 5, notes: "Presisi & Support Fingerprint" },
+            { id: "lcd-4", name: "LCD Samsung A12 (A125) Crown", brand: "Samsung", quality: "Crown Incell", price: 185000, stock: 12, notes: "Warna cerah 95%" },
+            { id: "lcd-5", name: "LCD Xiaomi Redmi Note 10 Pro", brand: "Xiaomi", quality: "Original Equipment", price: 340000, stock: 2, notes: "Stok Tipis!" },
+            { id: "lcd-6", name: "LCD Poco X3 Pro Incell Premium", brand: "Xiaomi", quality: "Incell Premium", price: 230000, stock: 0, notes: "Stok Habis / Preorder" },
+            { id: "lcd-7", name: "LCD OPPO A54 Fullset Crown", brand: "OPPO", quality: "Crown Original", price: 195000, stock: 15, notes: "Best Seller" },
+            { id: "lcd-8", name: "LCD Vivo Y20 / Y20s Crown", brand: "Vivo", quality: "Crown High", price: 180000, stock: 10, notes: "Garansi Pasang" },
+            { id: "lcd-9", name: "LCD Realme 8 Pro Super AMOLED", brand: "Realme", quality: "Super AMOLED", price: 650000, stock: 4, notes: "Sensitif Sentuh 100%" },
+            { id: "lcd-10", name: "LCD Infinix Hot 10 Play Incell", brand: "Infinix", quality: "Incell Standard", price: 165000, stock: 7, notes: "Rapi & Nyala Jernih" }
+        ];
+
+        let products = [];
+        let currentBrandFilter = 'ALL';
+        let secretClickCount = 0;
+        let secretClickTimer = null;
+        let isAdminLoggedIn = false;
+        let adminPin = '1234';
+        let googleSheetUrl = '';
+        let waNumber = '6281234567890';
+
+        // --- APPLICATION INITIALIZATION ---
+        window.onload = function() {
+            loadSettings();
+            loadProducts();
+            renderCatalog();
+        };
+
+        function loadSettings() {
+            const savedPin = localStorage.getItem('daka_admin_pin');
+            if (savedPin) adminPin = savedPin;
+
+            const savedSheetUrl = localStorage.getItem('daka_sheet_url');
+            if (savedSheetUrl) {
+                googleSheetUrl = savedSheetUrl;
+                document.getElementById('sheetScriptUrlInput').value = savedSheetUrl;
+                updateSyncBadge(true, "Sheet Active");
+            } else {
+                updateSyncBadge(false, "Mode Lokal");
+            }
+
+            const savedWa = localStorage.getItem('daka_wa_number');
+            if (savedWa) {
+                waNumber = savedWa;
+                document.getElementById('waNumberInput').value = savedWa;
+            } else {
+                document.getElementById('waNumberInput').value = waNumber;
+            }
+        }
+
+        function loadProducts() {
+            const localData = localStorage.getItem('daka_lcd_products');
+            if (localData) {
+                try {
+                    products = JSON.parse(localData);
+                } catch(e) {
+                    products = [...DEFAULT_PRODUCTS];
+                }
+            } else {
+                products = [...DEFAULT_PRODUCTS];
+                saveProductsToLocal();
+            }
+
+            if (googleSheetUrl) {
+                syncDataFromSheet();
+            }
+        }
+
+        function saveProductsToLocal() {
+            localStorage.setItem('daka_lcd_products', JSON.stringify(products));
+        }
+
+        // --- GOOGLE SHEETS SYNC ENGINE ---
+        async function syncDataFromSheet() {
+            if (!googleSheetUrl) return;
+
+            updateSyncBadge(true, "Syncing...");
+            try {
+                const res = await fetch(googleSheetUrl);
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    products = data.map(item => ({
+                        id: String(item.id || 'lcd-' + Date.now()),
+                        name: String(item.name || ''),
+                        brand: String(item.brand || 'Lainnya'),
+                        quality: String(item.quality || 'Standard'),
+                        price: Number(item.price || 0),
+                        stock: Number(item.stock || 0),
+                        notes: String(item.notes || '')
+                    }));
+                    saveProductsToLocal();
+                    renderCatalog();
+                    if (isAdminLoggedIn) renderAdminTable();
+                    updateSyncBadge(true, "Sheet Synced");
+                    showToast("Stok diperbarui dari Google Sheet!", "success");
+                }
+            } catch (err) {
+                console.error("Gagal sync sheet:", err);
+                updateSyncBadge(false, "Sheet Offline");
+            }
+        }
+
+        async function pushDataToSheet() {
+            if (!googleSheetUrl) return;
+            try {
+                updateSyncBadge(true, "Uploading...");
+                await fetch(googleSheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'save', data: products })
+                });
+                updateSyncBadge(true, "Sheet Synced");
+            } catch (err) {
+                console.error("Error uploading to sheet:", err);
+            }
+        }
+
+        function updateSyncBadge(isOnline, text) {
+            const badge = document.getElementById('syncBadge');
+            const dot = document.getElementById('syncDot');
+            const textEl = document.getElementById('syncStatusText');
+            if (!badge || !dot || !textEl) return;
+            textEl.innerText = text;
+            if (isOnline) {
+                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+            } else {
+                dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
+            }
+        }
+
+        function handleSecretClick() {
+            secretClickCount++;
+            clearTimeout(secretClickTimer);
+
+            if (secretClickCount >= 3 && secretClickCount < 5) {
+                showToast(`Klik ${5 - secretClickCount}x lagi untuk masuk Admin!`, "info");
+            } else if (secretClickCount >= 5) {
+                secretClickCount = 0;
+                if (isAdminLoggedIn) {
+                    openAdminPanelModal();
+                } else {
+                    openAdminAuthModal();
+                }
+                return;
+            }
+
+            secretClickTimer = setTimeout(() => {
+                secretClickCount = 0;
+            }, 2000);
+        }
+
+        function openAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.remove('hidden');
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('authErrorMsg').classList.add('hidden');
+            setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pinInput = document.getElementById('adminPinInput').value;
+            if (pinInput === adminPin) {
+                isAdminLoggedIn = true;
+                closeAdminAuthModal();
+                document.getElementById('adminNavBtn').classList.remove('hidden');
+                openAdminPanelModal();
+                showToast("Berhasil masuk Admin Daka Payment!", "success");
+            } else {
+                document.getElementById('authErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function openAdminPanelModal() {
+            document.getElementById('adminPanelModal').classList.remove('hidden');
+            renderAdminTable();
+        }
+
+        function closeAdminPanelModal() {
+            document.getElementById('adminPanelModal').classList.add('hidden');
+        }
+
+        function updateAdminStats() {
+            const totalItems = products.length;
+            const totalStock = products.reduce((acc, curr) => acc + (Number(curr.stock) || 0), 0);
+            const lowStock = products.filter(p => p.stock > 0 && p.stock <= 3).length;
+            const outOfStock = products.filter(p => p.stock <= 0).length;
+
+            document.getElementById('statTotalItems').innerText = totalItems;
+            document.getElementById('statTotalStock').innerText = totalStock;
+            document.getElementById('statLowStock').innerText = lowStock;
+            document.getElementById('statOutOfStock').innerText = outOfStock;
+        }
+
+        function renderAdminTable() {
+            updateAdminStats();
+            const container = document.getElementById('adminCardList');
+            const search = document.getElementById('adminSearchInput').value.toLowerCase();
+            
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(search) || 
+                p.brand.toLowerCase().includes(search) ||
+                p.quality.toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Tidak ada stok LCD yang cocok.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2">
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[9px] font-bold border border-slate-700">
+                                ${escapeHtml(item.brand)}
+                            </span>
+                            <span class="text-[10px] text-indigo-300 font-medium">${escapeHtml(item.quality)}</span>
+                        </div>
+                        <h4 class="font-bold text-white text-xs truncate">${escapeHtml(item.name)}</h4>
+                        <p class="text-[11px] font-bold text-emerald-400">Rp ${formatRupiah(item.price)}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center bg-slate-950 px-1.5 py-1 rounded-lg border border-slate-800">
+                            <button onclick="updateStockDirect('${item.id}', -1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
+                            <span class="w-7 text-center font-extrabold text-xs ${item.stock <= 0 ? 'text-red-400' : (item.stock <= 3 ? 'text-amber-400' : 'text-white')}">${item.stock}</span>
+                            <button onclick="updateStockDirect('${item.id}', 1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
+                        </div>
+                        <button onclick="openEditProductModal('${item.id}')" class="p-2 bg-slate-800 text-indigo-400 rounded-lg text-xs">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStockDirect(id, delta) {
+            const index = products.findIndex(p => p.id === id);
+            if (index !== -1) {
+                products[index].stock = Math.max(0, Number(products[index].stock) + delta);
+                saveProductsToLocal();
+                pushDataToSheet();
+                renderAdminTable();
+                renderCatalog();
+            }
+        }
+
+        function openAddProductModal() {
+            document.getElementById('editProductId').value = '';
+            document.getElementById('formModalTitle').innerText = 'Tambah Stok LCD Baru';
+            document.getElementById('formName').value = '';
+            document.getElementById('formBrand').value = 'iPhone';
+            document.getElementById('formQuality').value = '';
+            document.getElementById('formPrice').value = '';
+            document.getElementById('formStock').value = '';
+            document.getElementById('formNotes').value = '';
+            document.getElementById('productFormModal').classList.remove('hidden');
+        }
+
+        function openEditProductModal(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('editProductId').value = p.id;
+            document.getElementById('formModalTitle').innerText = 'Edit Stok LCD';
+            document.getElementById('formName').value = p.name;
+            document.getElementById('formBrand').value = p.brand;
+            document.getElementById('formQuality').value = p.quality;
+            document.getElementById('formPrice').value = p.price;
+            document.getElementById('formStock').value = p.stock;
+            document.getElementById('formNotes').value = p.notes || '';
+            document.getElementById('productFormModal').classList.remove('hidden');
+        }
+
+        function closeProductFormModal() {
+            document.getElementById('productFormModal').classList.add('hidden');
+        }
+
+        function saveProductForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editProductId').value;
+            const name = document.getElementById('formName').value.trim();
+            const brand = document.getElementById('formBrand').value;
+            const quality = document.getElementById('formQuality').value.trim();
+            const price = Number(document.getElementById('formPrice').value);
+            const stock = Number(document.getElementById('formStock').value);
+            const notes = document.getElementById('formNotes').value.trim();
+
+            if (editId) {
+                const index = products.findIndex(p => p.id === editId);
+                if (index !== -1) {
+                    products[index] = { ...products[index], name, brand, quality, price, stock, notes };
+                }
+            } else {
+                const newProduct = {
+                    id: 'lcd-' + Date.now(),
+                    name,
+                    brand,
+                    quality,
+                    price,
+                    stock,
+                    notes
+                };
+                products.unshift(newProduct);
+            }
+
+            saveProductsToLocal();
+            pushDataToSheet();
+            renderAdminTable();
+            renderCatalog();
+            closeProductFormModal();
+            showToast("Stok LCD berhasil disimpan!", "success");
+        }
+
+        function setBrandFilter(brand) {
+            currentBrandFilter = brand;
+            document.querySelectorAll('.brand-chip').forEach(btn => {
+                if (btn.innerText.includes(brand) || (brand === 'ALL' && btn.innerText.includes('Semua'))) {
+                    btn.className = "brand-chip active-chip px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-brand-600 text-white shadow-sm shadow-brand-600/30";
+                } else {
+                    btn.className = "brand-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-400 active:bg-slate-800";
+                }
+            });
+            renderCatalog();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderCatalog();
+        }
+
+        function filterProducts() {
+            const searchVal = document.getElementById('searchInput').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchVal.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchKey = document.getElementById('searchInput').value.toLowerCase().trim();
+            const stockStatusFilter = document.getElementById('stockFilter').value;
+
+            const filtered = products.filter(p => {
+                if (currentBrandFilter !== 'ALL' && p.brand.toLowerCase() !== currentBrandFilter.toLowerCase()) {
+                    return false;
+                }
+                if (stockStatusFilter === 'READY' && p.stock <= 0) return false;
+                if (stockStatusFilter === 'LIMIT' && (p.stock <= 0 || p.stock > 3)) return false;
+                if (stockStatusFilter === 'EMPTY' && p.stock > 0) return false;
+
+                if (searchKey) {
+                    const matchName = p.name.toLowerCase().includes(searchKey);
+                    const matchBrand = p.brand.toLowerCase().includes(searchKey);
+                    const matchQuality = p.quality.toLowerCase().includes(searchKey);
+                    return matchName || matchBrand || matchQuality;
+                }
+                return true;
+            });
+
+            document.getElementById('productCount').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(item => {
+                let stockBadgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                let stockText = `Ready (${item.stock})`;
+                
+                if (item.stock <= 0) {
+                    stockBadgeClass = "bg-red-500/10 text-red-400 border-red-500/20";
+                    stockText = "Habis";
+                } else if (item.stock <= 3) {
+                    stockBadgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                    stockText = `Sisa ${item.stock}`;
+                }
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between active:scale-[0.98] transition-transform">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 truncate max-w-[55%]">
+                                    ${escapeHtml(item.brand)}
+                                </span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${stockBadgeClass} shrink-0">
+                                    ${stockText}
+                                </span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-100 text-xs leading-tight line-clamp-2 mb-1">
+                                ${escapeHtml(item.name)}
+                            </h3>
+                            
+                            <div class="inline-block bg-indigo-500/10 text-indigo-300 text-[10px] px-1.5 py-0.2 rounded border border-indigo-500/20 font-medium mb-2">
+                                ${escapeHtml(item.quality)}
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-800/80 pt-2 mt-auto">
+                            <div class="mb-1.5">
+                                <p class="text-[9px] text-slate-500 font-medium leading-none">Harga</p>
+                                <p class="text-xs font-extrabold text-white tracking-tight mt-0.5">
+                                    <span class="text-[10px] text-indigo-400 font-bold">Rp</span> ${formatRupiah(item.price)}
+                                </p>
+                            </div>
+
+                            ${item.stock > 0 ? `
+                                <button onclick="orderViaWA('${escapeHtml(item.name)}', ${item.price})" class="w-full py-1.5 bg-emerald-600 active:bg-emerald-500 text-white font-bold text-[11px] rounded-lg flex items-center justify-center gap-1 shadow-md shadow-emerald-600/20">
+                                    <i class="fa-brands fa-whatsapp text-xs"></i>
+                                    <span>Pesan</span>
+                                </button>
+                            ` : `
+                                <button onclick="orderViaWA('${escapeHtml(item.name)}', ${item.price}, true)" class="w-full py-1.5 bg-slate-800 text-slate-300 font-medium text-[11px] rounded-lg flex items-center justify-center gap-1 border border-slate-700">
+                                    <i class="fa-solid fa-clock-rotate-left text-amber-400 text-[10px]"></i>
+                                    <span>Indent</span>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openGoogleSheetModal() {
+            document.getElementById('googleSheetModal').classList.remove('hidden');
+        }
+
+        function closeGoogleSheetModal() {
+            document.getElementById('googleSheetModal').classList.add('hidden');
+        }
+
+        function saveGoogleSheetSettings() {
+            const urlInput = document.getElementById('sheetScriptUrlInput').value.trim();
+            const waInput = document.getElementById('waNumberInput').value.trim();
+
+            googleSheetUrl = urlInput;
+            localStorage.setItem('daka_sheet_url', urlInput);
+
+            if (waInput) {
+                waNumber = waInput;
+                localStorage.setItem('daka_wa_number', waInput);
+            }
+
+            if (googleSheetUrl) {
+                updateSyncBadge(true, "Connecting...");
+                syncDataFromSheet();
+            } else {
+                updateSyncBadge(false, "Mode Lokal");
+            }
+
+            closeGoogleSheetModal();
+            showToast("Pengaturan tersimpan!", "success");
+        }
+
+        function exportDataJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(products, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `Stok_LCD_DakaPayment_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Data stok berhasil diunduh!", "success");
+        }
+
+        function focusSearchInput() {
+            const input = document.getElementById('searchInput');
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetAllFilters() {
+            setBrandFilter('ALL');
+            document.getElementById('stockFilter').value = 'ALL';
+            clearSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setQuickStockFilter(status) {
+            document.getElementById('stockFilter').value = status;
+            filterProducts();
+        }
+    </script>
+</body>
+</html>
