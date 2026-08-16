@@ -290,6 +290,10 @@
             </div>
 
             <div class="flex items-center gap-1.5">
+                <button onclick="confirmClearAllProducts()" class="px-2 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold rounded-lg border border-red-200 flex items-center gap-1" title="Hapus Semua Stok">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                    <span>Kosongkan</span>
+                </button>
                 <button onclick="exportDataJSON()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg border border-slate-300" title="Ekspor JSON">
                     <i class="fa-solid fa-download"></i>
                 </button>
@@ -400,6 +404,21 @@
         </div>
     </div>
 
+    <!-- MODAL KONFIRMASI HAPUS (CUSTOM DIALOG) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-xs text-center shadow-2xl relative">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle" class="font-bold text-slate-900 text-sm mb-1">Konfirmasi Hapus</h3>
+            <p id="confirmMessage" class="text-xs text-slate-500 mb-4 leading-relaxed">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeConfirmModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">Batal</button>
+                <button id="confirmExecuteBtn" class="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-95">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toastContainer" class="fixed bottom-16 right-4 left-4 sm:left-auto sm:w-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -494,6 +513,10 @@
         let secretClickTimer = null;
         let isAdminLoggedIn = false;
         let adminPin = '1234';
+
+        // Variables for confirmation modal
+        let pendingDeleteId = null;
+        let isDeleteAllAction = false;
 
         // --- APPLICATION INITIALIZATION ---
         window.onload = function() {
@@ -739,18 +762,67 @@
                         <p class="text-[11px] font-extrabold text-emerald-600">Rp ${formatRupiah(item.price)}</p>
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
-                        <div class="flex items-center bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200">
-                            <button onclick="updateStockDirect('${item.id}', -1)" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
-                            <span class="w-7 text-center font-extrabold text-xs ${item.stock <= 0 ? 'text-red-600' : (item.stock <= 3 ? 'text-amber-600' : 'text-slate-900')}">${item.stock}</span>
-                            <button onclick="updateStockDirect('${item.id}', 1)" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center bg-slate-50 px-1 py-1 rounded-lg border border-slate-200">
+                            <button onclick="updateStockDirect('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center active:scale-90">-</button>
+                            <span class="w-6 text-center font-extrabold text-xs ${item.stock <= 0 ? 'text-red-600' : (item.stock <= 3 ? 'text-amber-600' : 'text-slate-900')}">${item.stock}</span>
+                            <button onclick="updateStockDirect('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center active:scale-90">+</button>
                         </div>
-                        <button onclick="openEditProductModal('${item.id}')" class="p-2 bg-slate-100 text-brand-600 hover:text-slate-900 rounded-lg text-xs border border-slate-200">
+                        <button onclick="openEditProductModal('${item.id}')" class="p-2 bg-slate-100 text-brand-600 hover:text-slate-900 rounded-lg text-xs border border-slate-200" title="Edit Item">
                             <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="confirmDeleteProduct('${item.id}')" class="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs border border-red-200" title="Hapus Item">
+                            <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 </div>
             `).join('');
+        }
+
+        // --- FITUR HAPUS PRODUK & KOSONGKAN DATABASE ---
+        function confirmDeleteProduct(id) {
+            pendingDeleteId = id;
+            isDeleteAllAction = false;
+            const p = products.find(item => item.id === id);
+            document.getElementById('confirmTitle').innerText = "Hapus Produk?";
+            document.getElementById('confirmMessage').innerText = `Yakin ingin menghapus "${p ? p.name : 'produk ini'}" dari stok?`;
+            document.getElementById('confirmExecuteBtn').onclick = executeDelete;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function confirmClearAllProducts() {
+            pendingDeleteId = null;
+            isDeleteAllAction = true;
+            document.getElementById('confirmTitle').innerText = "Kosongkan Semua Stok?";
+            document.getElementById('confirmMessage').innerText = "Semua data stok LCD bawaan di aplikasi & Google Sheets akan DIHAPUS PERMANEN!";
+            document.getElementById('confirmExecuteBtn').onclick = executeDelete;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        function executeDelete() {
+            closeConfirmModal();
+            if (isDeleteAllAction) {
+                products = [];
+                saveProductsToLocal();
+                syncAllProductsToCloud();
+                syncToGAS();
+                renderAdminTable();
+                renderCatalog();
+                showToast("Semua stok berhasil dikosongkan!", "success");
+            } else if (pendingDeleteId) {
+                const itemToDelete = products.find(p => p.id === pendingDeleteId);
+                products = products.filter(p => p.id !== pendingDeleteId);
+                saveProductsToLocal();
+                syncAllProductsToCloud();
+                syncToGAS();
+                renderAdminTable();
+                renderCatalog();
+                showToast(`Stok ${itemToDelete ? itemToDelete.name : ''} berhasil dihapus`, "success");
+            }
         }
 
         function updateStockDirect(id, delta) {
