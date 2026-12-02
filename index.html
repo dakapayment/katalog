@@ -146,10 +146,11 @@
                         <span id="notifLimitBadge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-amber-500 text-slate-950 text-[9px] font-extrabold rounded-full flex items-center justify-center">!</span>
                     </button>
 
-                    <a href="https://wa.me/6285831081204?text=Halo%20Admin%20Daka%20Payment,%20saya%20mau%20tanya%20stok%20LCD" target="_blank" class="relative w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" title="Chat WA Admin">
+                    <!-- Ikon Keranjang Belanja di Header -->
+                    <button onclick="openCartModal()" class="relative w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors active:scale-95" title="Keranjang Belanja">
                         <i class="fa-solid fa-cart-shopping text-sm"></i>
-                        <span id="headerReadyCount" class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 bg-amber-500 text-slate-950 text-[9px] font-extrabold rounded-full flex items-center justify-center">0</span>
-                    </a>
+                        <span id="headerCartCount" class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 bg-amber-500 text-slate-950 text-[9px] font-extrabold rounded-full flex items-center justify-center">0</span>
+                    </button>
                 </div>
             </div>
 
@@ -314,6 +315,106 @@
             </a>
         </div>
     </nav>
+
+    <!-- POPUP DETAIL PRODUK FULLSCREEN (MUNCUL SAAT PRODUK DIKLIK) -->
+    <div id="productDetailModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex flex-col justify-end sm:justify-center">
+        <div class="bg-white w-full max-w-md mx-auto h-full sm:h-auto sm:max-h-[90vh] sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl relative">
+            <!-- Header Detail Produk dengan Tombol Tutup -->
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 bg-white sticky top-0 z-10">
+                <div class="flex items-center gap-2">
+                    <span id="detailBrandBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">BRAND</span>
+                    <span id="detailStockBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white">Stok 0</span>
+                </div>
+                <button onclick="closeProductDetailModal()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+
+            <!-- Konten Detail Produk -->
+            <div class="flex-grow overflow-y-auto p-5 space-y-4">
+                <div class="w-full h-44 rounded-2xl bg-slate-100 border border-slate-200/80 flex flex-col items-center justify-center relative">
+                    <div id="detailIconBox" class="w-20 h-20 rounded-3xl bg-white shadow-md flex items-center justify-center mb-2 text-3xl"></div>
+                    <span id="detailQualityPill" class="text-xs font-extrabold text-brand-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">Kualitas</span>
+                </div>
+
+                <div>
+                    <h2 id="detailName" class="text-lg font-extrabold text-slate-900 leading-snug mb-1">Nama Produk LCD</h2>
+                    <p class="text-2xl font-extrabold text-slate-950 tracking-tight">
+                        Rp <span id="detailPrice">0</span>
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Merk Handphone</span>
+                        <span id="detailBrandText" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tipe / Kualitas</span>
+                        <span id="detailQualityText" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Keterangan / Garansi</span>
+                        <span id="detailNotesText" class="font-bold text-emerald-700 text-right max-w-[60%]">-</span>
+                    </div>
+                </div>
+
+                <!-- Pengatur Jumlah Unit -->
+                <div id="detailQtySection" class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-3">
+                    <span class="text-xs font-bold text-slate-700">Jumlah Pembelian</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changeDetailQty(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold flex items-center justify-center active:scale-90">-</button>
+                        <span id="detailQtyValue" class="w-6 text-center font-extrabold text-sm text-slate-900">1</span>
+                        <button onclick="changeDetailQty(1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold flex items-center justify-center active:scale-90">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar Bawah: + Keranjang & Beli Sekarang -->
+            <div class="p-4 border-t border-slate-200 bg-white grid grid-cols-2 gap-2.5">
+                <button id="detailAddCartBtn" onclick="addDetailToCart()" class="py-3 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 hover:bg-amber-100 text-amber-900 font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                    <i class="fa-solid fa-cart-plus text-sm"></i>
+                    <span>+ Keranjang</span>
+                </button>
+                <button id="detailBuyNowBtn" onclick="buyDetailNow()" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Beli Sekarang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG BELANJA (CART DRAWER) -->
+    <div id="cartModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex flex-col justify-end sm:justify-center">
+        <div class="bg-white w-full max-w-md mx-auto h-[85vh] sm:h-auto sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-amber-500 text-base"></i>
+                    <h3 class="font-extrabold text-sm text-slate-900">Keranjang Pesanan LCD</h3>
+                </div>
+                <button onclick="closeCartModal()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+
+            <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-4 space-y-2.5 bg-slate-50">
+                <!-- Item keranjang dirender di sini -->
+            </div>
+
+            <div class="p-4 border-t border-slate-200 bg-white space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Total Estimasi (<span id="cartTotalQty">0</span> unit)</span>
+                    <span class="text-base font-extrabold text-slate-950">Rp <span id="cartTotalPrice">0</span></span>
+                </div>
+                <button id="checkoutCartBtn" onclick="checkoutCartViaWA()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Beli Semua via WA Admin</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- SECRET ADMIN AUTH MODAL (TIDAK DIUBAH) -->
     <div id="adminAuthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -491,6 +592,137 @@
         </div>
     </div>
 
+    <!-- MODAL DETAIL PRODUK FULL (SAAT KARTU PRODUK DIKLIK) -->
+    <div id="productDetailModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md h-[92vh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative animate-[fadeIn_0.2s_ease-out]">
+            <!-- Header Popup + Tombol Tutup -->
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-white sticky top-0 z-10">
+                <div class="flex items-center gap-2">
+                    <span id="detailBrandTag" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-50 text-brand-600 border border-blue-100">MERK</span>
+                    <span class="text-xs font-bold text-slate-700">Detail Spesifikasi LCD</span>
+                </div>
+                <button onclick="closeProductDetailModal()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+
+            <!-- Body Konten Detail Produk -->
+            <div class="flex-grow overflow-y-auto p-5 space-y-4">
+                <!-- Ilustrasi Besar Produk -->
+                <div class="relative w-full h-44 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200/70 border border-slate-200/80 flex flex-col items-center justify-center">
+                    <div id="detailBrandIcon" class="w-20 h-20 rounded-3xl bg-white shadow-md flex items-center justify-center text-3xl mb-2.5">
+                        <i class="fa-solid fa-mobile-screen-button text-brand-600"></i>
+                    </div>
+                    <span id="detailQualityPill" class="px-3 py-1 rounded-full bg-white text-brand-700 font-extrabold text-[11px] shadow-xs border border-slate-200/70">
+                        Original / Crown
+                    </span>
+                </div>
+
+                <!-- Judul, Harga & Status Stok -->
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <h2 id="detailProductName" class="text-base font-extrabold text-slate-900 leading-snug">
+                            Nama Produk LCD
+                        </h2>
+                        <span id="detailStockBadge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-white shrink-0">
+                            Stok 0
+                        </span>
+                    </div>
+                    <p id="detailProductPrice" class="text-xl font-extrabold text-brand-600 tracking-tight">
+                        Rp 0
+                    </p>
+                </div>
+
+                <!-- Informasi Teknis & Garansi -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-medium">Kualitas Layar</span>
+                        <span id="detailSpecQuality" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs border-t border-slate-200/60 pt-2">
+                        <span class="text-slate-500 font-medium">Ketersediaan Gudang</span>
+                        <span id="detailSpecStock" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3 text-xs border-t border-slate-200/60 pt-2">
+                        <span class="text-slate-500 font-medium shrink-0">Catatan / Garansi</span>
+                        <span id="detailSpecNotes" class="font-semibold text-slate-700 text-right">-</span>
+                    </div>
+                </div>
+
+                <!-- Atur Jumlah Pembelian -->
+                <div id="detailQtySection" class="flex items-center justify-between bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Jumlah Unit</p>
+                        <p class="text-[10px] text-slate-500">Bisa tambah ke keranjang untuk beli banyak</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-xl border border-slate-200 shadow-2xs">
+                        <button onclick="changeDetailQty(-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 text-sm flex items-center justify-center active:scale-90">-</button>
+                        <span id="detailQtyValue" class="w-7 text-center font-extrabold text-sm text-slate-900">1</span>
+                        <button onclick="changeDetailQty(1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 text-sm flex items-center justify-center active:scale-90">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Aksi: Keranjang & Beli Langsung -->
+            <div id="detailActionFooter" class="p-4 bg-white border-t border-slate-200/80 grid grid-cols-2 gap-2.5">
+                <button id="detailAddCartBtn" class="py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 transition-all text-brand-700 border border-brand-200 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-cart-plus text-sm"></i>
+                    <span>+ Keranjang</span>
+                </button>
+                <button id="detailBuyNowBtn" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Beli Sekarang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG BELANJA (CART DRAWER) -->
+    <div id="cartModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md h-[88vh] sm:h-auto sm:max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header Keranjang -->
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 bg-white">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-cart-shopping text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-sm text-slate-900">Keranjang Belanja</h3>
+                        <p class="text-[10px] text-slate-500">Checkout banyak tipe LCD sekaligus via WA</p>
+                    </div>
+                </div>
+                <button onclick="closeCartModal()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+
+            <!-- Daftar Item Keranjang -->
+            <div id="cartItemsList" class="flex-grow overflow-y-auto p-4 space-y-2.5 bg-slate-50">
+                <!-- Item keranjang dirender di sini -->
+            </div>
+
+            <!-- Footer Total & Checkout WA -->
+            <div class="p-4 bg-white border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-medium">Total Estimasi (<span id="cartTotalQty">0</span> unit)</p>
+                        <p id="cartTotalPrice" class="text-base font-extrabold text-slate-950">Rp 0</p>
+                    </div>
+                    <button onclick="clearCart()" class="text-[11px] text-red-600 hover:underline font-bold">
+                        Kosongkan
+                    </button>
+                </div>
+
+                <button id="checkoutCartBtn" onclick="checkoutCartViaWA()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition-all text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Beli Semua via WA Admin</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toastContainer" class="fixed bottom-16 right-4 left-4 sm:left-auto sm:w-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -514,6 +746,241 @@
         // URL Google Apps Script Database Baru
         const GAS_URL = "https://script.google.com/macros/s/AKfycbyM0-Wzc2iAEt7zaXWKqjWt2AicXu3PuAfgq6qy86duxiiqZvy5AN28o8UxGUtJ7TYiMA/exec";
 
+        // Keranjang Belanja (Cart) & Detail Modal State
+        let cart = JSON.parse(localStorage.getItem('daka_lcd_cart') || '[]');
+        let activeDetailProductId = null;
+        let activeDetailQty = 1;
+
+        function saveCartToLocal() {
+            localStorage.setItem('daka_lcd_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const totalUnits = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('headerCartCount');
+            if (badge) badge.innerText = totalUnits;
+        }
+
+        function addToCart(id, qtyToAdd = 1) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            if (product.stock <= 0) {
+                showToast("Stok habis! Silakan gunakan Indent WA.", "error");
+                return;
+            }
+
+            const existing = cart.find(c => c.id === id);
+            const currentInCart = existing ? existing.qty : 0;
+            if (currentInCart + qtyToAdd > product.stock) {
+                showToast(`Maksimal stok tersedia hanya ${product.stock} unit.`, "error");
+                return;
+            }
+
+            if (existing) {
+                existing.qty += qtyToAdd;
+            } else {
+                cart.push({ id: product.id, qty: qtyToAdd });
+            }
+            boostPopularity(product.id, 2);
+            saveCartToLocal();
+            showToast(`+${qtyToAdd} ${product.name} masuk keranjang!`, "success");
+        }
+
+        function openProductDetailModal(id) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+
+            activeDetailProductId = item.id;
+            activeDetailQty = 1;
+
+            document.getElementById('detailBrandBadge').innerText = item.brand;
+            document.getElementById('detailBrandText').innerText = item.brand;
+            document.getElementById('detailName').innerText = item.name;
+            document.getElementById('detailPrice').innerText = formatRupiah(item.price);
+            document.getElementById('detailQualityPill').innerText = item.quality;
+            document.getElementById('detailQualityText').innerText = item.quality;
+            document.getElementById('detailNotesText').innerText = item.notes || 'Garansi Tes 7 Hari';
+            document.getElementById('detailIconBox').innerHTML = getBrandIcon(item.brand);
+            document.getElementById('detailQtyValue').innerText = '1';
+
+            const stockBadge = document.getElementById('detailStockBadge');
+            const qtySection = document.getElementById('detailQtySection');
+            const addCartBtn = document.getElementById('detailAddCartBtn');
+            const buyNowBtn = document.getElementById('detailBuyNowBtn');
+
+            if (item.stock <= 0) {
+                stockBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-500 text-white";
+                stockBadge.innerText = "Stok Habis";
+                qtySection.classList.add('hidden');
+                addCartBtn.disabled = true;
+                addCartBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                buyNowBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-sm"></i><span>Indent via WA</span>`;
+            } else {
+                stockBadge.className = item.stock <= 3
+                    ? "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950"
+                    : "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white";
+                stockBadge.innerText = `Tersedia ${item.stock} unit`;
+                qtySection.classList.remove('hidden');
+                addCartBtn.disabled = false;
+                addCartBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                buyNowBtn.innerHTML = `<i class="fa-brands fa-whatsapp text-sm"></i><span>Beli Sekarang</span>`;
+            }
+
+            document.getElementById('productDetailModal').classList.remove('hidden');
+        }
+
+        function closeProductDetailModal() {
+            document.getElementById('productDetailModal').classList.add('hidden');
+            activeDetailProductId = null;
+        }
+
+        function changeDetailQty(delta) {
+            const item = products.find(p => p.id === activeDetailProductId);
+            if (!item || item.stock <= 0) return;
+            activeDetailQty = Math.min(item.stock, Math.max(1, activeDetailQty + delta));
+            document.getElementById('detailQtyValue').innerText = activeDetailQty;
+        }
+
+        function addDetailToCart() {
+            if (!activeDetailProductId) return;
+            addToCart(activeDetailProductId, activeDetailQty);
+            closeProductDetailModal();
+        }
+
+        function buyDetailNow() {
+            if (!activeDetailProductId) return;
+            const item = products.find(p => p.id === activeDetailProductId);
+            if (!item) return;
+            const qty = activeDetailQty;
+            const isIndent = item.stock <= 0;
+            closeProductDetailModal();
+            orderViaWA(item.id, isIndent, qty);
+        }
+
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById('cartModal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').classList.add('hidden');
+        }
+
+        function updateCartItemQty(id, delta) {
+            const idx = cart.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            const product = products.find(p => p.id === id);
+            const maxStock = product ? product.stock : 99;
+
+            const newQty = cart[idx].qty + delta;
+            if (newQty <= 0) {
+                cart.splice(idx, 1);
+            } else if (newQty <= maxStock) {
+                cart[idx].qty = newQty;
+            } else {
+                showToast(`Stok maksimal ${maxStock} unit`, "error");
+            }
+            saveCartToLocal();
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const container = document.getElementById('cartItemsContainer');
+            const totalQtyEl = document.getElementById('cartTotalQty');
+            const totalPriceEl = document.getElementById('cartTotalPrice');
+            const checkoutBtn = document.getElementById('checkoutCartBtn');
+
+            // Bersihkan item keranjang jika produk sudah dihapus admin
+            cart = cart.filter(c => products.some(p => p.id === c.id));
+            saveCartToLocal();
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-cart-arrow-down text-3xl mb-2 text-slate-300"></i>
+                        <p class="text-xs font-bold text-slate-600">Keranjang masih kosong</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Klik ikon keranjang di kartu LCD untuk menambah.</p>
+                    </div>
+                `;
+                totalQtyEl.innerText = '0';
+                totalPriceEl.innerText = '0';
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            container.innerHTML = cart.map(cItem => {
+                const p = products.find(prod => prod.id === cItem.id);
+                if (!p) return '';
+                const subtotal = p.price * cItem.qty;
+                totalQty += cItem.qty;
+                totalPrice += subtotal;
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2.5 shadow-2xs">
+                        <div class="min-w-0 flex-grow">
+                            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(p.brand)}</span>
+                            <h4 class="font-bold text-slate-900 text-xs truncate mt-1">${escapeHtml(p.name)}</h4>
+                            <p class="text-[11px] font-extrabold text-brand-600 mt-0.5">Rp ${formatRupiah(p.price)} <span class="text-slate-400 font-normal">x ${cItem.qty}</span></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateCartItemQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center">-</button>
+                            <span class="w-5 text-center font-extrabold text-xs text-slate-900">${cItem.qty}</span>
+                            <button onclick="updateCartItemQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalQtyEl.innerText = totalQty;
+            totalPriceEl.innerText = formatRupiah(totalPrice);
+        }
+
+        function checkoutCartViaWA() {
+            if (cart.length === 0) return;
+
+            lastEditTime = Date.now();
+            isSavingToGAS = true;
+
+            let lines = [];
+            let grandTotal = 0;
+
+            cart.forEach((cItem, idx) => {
+                const p = products.find(prod => prod.id === cItem.id);
+                if (!p) return;
+                const deduct = Math.min(p.stock, cItem.qty);
+                if (deduct > 0) {
+                    p.stock = Math.max(0, Number(p.stock) - deduct);
+                    boostPopularity(p.id, 3 * deduct);
+                    const sub = p.price * deduct;
+                    grandTotal += sub;
+                    lines.push(`${idx + 1}. *${p.name}* (${deduct}x) = Rp ${formatRupiah(sub)} _(Sisa stok: ${p.stock})_`);
+                }
+            });
+
+            saveProductsToLocal();
+            syncAllProductsToCloud();
+            renderCatalog();
+            if (isAdminLoggedIn) renderAdminTable();
+
+            cart = [];
+            saveCartToLocal();
+            closeCartModal();
+
+            showToast("Pesanan keranjang diproses & stok otomatis berkurang!", "success");
+
+            const text = `Halo Admin Daka Payment, saya mau pesan beberapa LCD berikut:\n\n${lines.join('\n')}\n\n*Total Estimasi:* Rp ${formatRupiah(grandTotal)}\n\nMohon diproses ya Admin. Terima kasih.`;
+            const encodedText = encodeURIComponent(text);
+            window.open(`https://wa.me/6285831081204?text=${encodedText}`, '_blank');
+        }
+
         // Tracking frekuensi pencarian / pembelian lokal agar produk populer naik ke paling atas
         let popularityScores = JSON.parse(localStorage.getItem('daka_popularity_scores') || '{}');
         function boostPopularity(id, weight = 1) {
@@ -522,29 +989,32 @@
             localStorage.setItem('daka_popularity_scores', JSON.stringify(popularityScores));
         }
 
-        // Fitur Pemesanan via WA + Otomatis Potong Stok 1 Unit (Tanpa Ter-reset Cloud Fetch)
-        function orderViaWA(id, isIndent = false) {
+        // Fitur Pemesanan via WA + Otomatis Potong Stok (Tanpa Ter-reset Cloud Fetch)
+        function orderViaWA(id, isIndent = false, qty = 1) {
             const item = products.find(p => p.id === id);
             if (!item) return;
 
             // Naikkan skor popularitas produk yang diklik beli
-            boostPopularity(item.id, 3);
+            boostPopularity(item.id, 3 * qty);
 
-            // Jika produk ready stok, kurangi stok 1 unit secara permanen dan kunci sementara agar tidak tertimpa fetch lama
+            let actualQty = qty;
+            // Jika produk ready stok, kurangi stok sesuai qty secara permanen dan kunci sementara agar tidak tertimpa fetch lama
             if (item.stock > 0 && !isIndent) {
+                actualQty = Math.min(item.stock, Math.max(1, qty));
                 lastEditTime = Date.now();
                 isSavingToGAS = true;
-                item.stock = Math.max(0, Number(item.stock) - 1);
+                item.stock = Math.max(0, Number(item.stock) - actualQty);
                 saveProductsToLocal();
                 pushProductToCloud(item);
                 renderCatalog();
                 if (isAdminLoggedIn) renderAdminTable();
-                showToast(`Pesanan diproses! Stok ${item.name} berkurang 1 (Sisa: ${item.stock})`, 'success');
+                showToast(`Pesanan diproses! Stok ${item.name} berkurang ${actualQty} (Sisa: ${item.stock})`, 'success');
             }
 
-            const formattedPrice = formatRupiah(item.price);
+            const totalHarga = item.price * actualQty;
+            const formattedPrice = formatRupiah(totalHarga);
             const statusText = isIndent ? "INDENT / PRE-ORDER" : "READY STOK";
-            const text = `Halo Admin Daka Payment, saya mau beli LCD:\n\n*Produk:* ${item.name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n*Sisa Stok Saat Ini:* ${item.stock} unit\n\nApakah pesanan bisa langsung diproses? Terima kasih.`;
+            const text = `Halo Admin Daka Payment, saya mau beli LCD:\n\n*Produk:* ${item.name}\n*Jumlah:* ${actualQty} unit\n*Total Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n*Sisa Stok Saat Ini:* ${item.stock} unit\n\nApakah pesanan bisa langsung diproses? Terima kasih.`;
             const encodedText = encodeURIComponent(text);
             const cleanNumber = '6285831081204'; // Dedicated WA Admin Daka Payment
             window.open(`https://wa.me/${cleanNumber}?text=${encodedText}`, '_blank');
@@ -599,6 +1069,7 @@
         let adminPin = '1234';
         let isSavingToGAS = false;
         let lastEditTime = 0;
+        let hasLoadedFromCloud = false;
 
         // Variables for confirmation modal
         let pendingDeleteId = null;
@@ -608,11 +1079,12 @@
         window.onload = function() {
             loadSettings();
             loadProductsFromLocal();
+            updateCartBadge();
             renderCatalog();
-            fetchFromGAS();
+            fetchFromGAS(true);
             
             // Auto Sync Periodik dari Google Sheets setiap 4 detik agar semua HP serentak update
-            setInterval(fetchFromGAS, 4000);
+            setInterval(() => fetchFromGAS(false), 4000);
         };
 
         function loadSettings() {
@@ -630,7 +1102,6 @@
                 }
             } else {
                 products = [...DEFAULT_PRODUCTS];
-                saveProductsToLocal();
             }
         }
 
@@ -639,14 +1110,15 @@
         }
 
         // --- GOOGLE APPS SCRIPT SYNC ---
-        async function fetchFromGAS() {
-            // Cegah fetch menimpa perubahan lokal yang baru saja terjadi (jeda 10 detik)
-            if (!GAS_URL || isSavingToGAS || (Date.now() - lastEditTime < 10000)) return;
+        async function fetchFromGAS(isInitialLoad = false) {
+            // Cegah fetch menimpa perubahan lokal yang baru saja terjadi (jeda 10 detik), kecuali saat load awal
+            if (!GAS_URL) return;
+            if (!isInitialLoad && (isSavingToGAS || (Date.now() - lastEditTime < 10000))) return;
             try {
                 const res = await fetch(GAS_URL + '?t=' + Date.now());
                 const data = await res.json();
                 // Double check setelah await selesai, pastikan user tidak baru saja mengklik Beli/Edit
-                if (isSavingToGAS || (Date.now() - lastEditTime < 10000)) return;
+                if (!isInitialLoad && (isSavingToGAS || (Date.now() - lastEditTime < 10000))) return;
 
                 if (Array.isArray(data)) {
                     const normalized = data.map(item => ({
@@ -716,10 +1188,8 @@
                             renderCatalog();
                             if (isAdminLoggedIn) renderAdminTable();
                             updateSyncBadge(true, "Live Cloud");
-                        } else {
-                            // Seed initial items if cloud DB is completely empty
-                            syncAllProductsToCloud();
                         }
+                        // Jangan timpa Google Sheets dengan DEFAULT_PRODUCTS jika Firebase kosong
                     }, (error) => {
                         console.error("Cloud listener error:", error);
                         updateSyncBadge(false, "Lokal");
@@ -1062,16 +1532,14 @@
             const searchKey = document.getElementById('searchInput').value.toLowerCase().trim();
             const stockStatusFilter = document.getElementById('stockFilter').value;
 
-            // Update header quick counters
-            const readyCount = products.filter(p => p.stock > 0).length;
+            // Update header limit notification badge
             const limitCount = products.filter(p => p.stock > 0 && p.stock <= 3).length;
-            const headerReadyEl = document.getElementById('headerReadyCount');
             const notifLimitEl = document.getElementById('notifLimitBadge');
-            if (headerReadyEl) headerReadyEl.innerText = readyCount;
             if (notifLimitEl) {
                 if (limitCount > 0) notifLimitEl.classList.remove('hidden');
                 else notifLimitEl.classList.add('hidden');
             }
+            updateCartBadge();
 
             const filtered = products.filter(p => {
                 if (currentBrandFilter !== 'ALL' && p.brand.toLowerCase() !== currentBrandFilter.toLowerCase()) {
@@ -1126,7 +1594,7 @@
                 }
 
                 return `
-                    <div class="bg-white border border-slate-200/80 rounded-2xl p-2.5 flex flex-col justify-between card-shadow hover:border-slate-300 transition-all">
+                    <div onclick="openProductDetailModal('${item.id}')" class="bg-white border border-slate-200/80 rounded-2xl p-2.5 flex flex-col justify-between card-shadow hover:border-brand-400 active:scale-[0.99] cursor-pointer transition-all">
                         <div>
                             <!-- Product Thumbnail Area (Clean Gray Box Like Reference) -->
                             <div class="relative w-full h-24 rounded-xl bg-slate-100/90 border border-slate-200/50 flex flex-col items-center justify-center mb-2.5 overflow-hidden">
@@ -1155,7 +1623,7 @@
                             </h3>
                         </div>
 
-                        <!-- Price, Stock Pill & Direct Buy Button -->
+                        <!-- Price, Stock Pill & Quick Action Buttons (Beli + Keranjang) -->
                         <div class="pt-1.5 mt-auto">
                             <div class="flex items-center justify-between gap-1 mb-2">
                                 <div>
@@ -1174,12 +1642,17 @@
                             </div>
 
                             ${item.stock > 0 ? `
-                                <button onclick="orderViaWA('${item.id}')" class="w-full py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-slate-950 font-extrabold text-[11px] rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
-                                    <i class="fa-brands fa-whatsapp text-xs"></i>
-                                    <span>Beli Sekarang</span>
-                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="event.stopPropagation(); orderViaWA('${item.id}')" class="flex-grow py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-slate-950 font-extrabold text-[11px] rounded-xl flex items-center justify-center gap-1 shadow-xs">
+                                        <i class="fa-brands fa-whatsapp text-xs"></i>
+                                        <span>Beli</span>
+                                    </button>
+                                    <button onclick="event.stopPropagation(); addToCart('${item.id}', 1)" class="w-9 h-8 shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-300 active:scale-95 transition-all text-amber-900 rounded-xl flex items-center justify-center shadow-xs" title="Tambah ke Keranjang">
+                                        <i class="fa-solid fa-cart-plus text-xs"></i>
+                                    </button>
+                                </div>
                             ` : `
-                                <button onclick="orderViaWA('${item.id}', true)" class="w-full py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
+                                <button onclick="event.stopPropagation(); orderViaWA('${item.id}', true)" class="w-full py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
                                     <i class="fa-solid fa-clock-rotate-left text-amber-600 text-[10px]"></i>
                                     <span>Indent WA</span>
                                 </button>
