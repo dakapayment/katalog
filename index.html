@@ -10,7 +10,7 @@
     <meta property="og:title" content="DAKA PAYMENT - Katalog Stok LCD Handphone">
     <meta property="og:description" content="Cek ketersediaan stok LCD HP secara realtime. Harga grosir & garansi pasang.">
     <meta property="og:type" content="website">
-    <meta name="theme-color" content="#1565c0">
+    <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
@@ -72,6 +72,10 @@
                             700: '#0d47a1',
                             800: '#1e40af',
                             900: '#1e3a8a',
+                        },
+                        accent: {
+                            500: '#ff9900',
+                            600: '#e68a00'
                         }
                     },
                     fontFamily: {
@@ -90,160 +94,228 @@
         }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .glass-header {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
         .pb-safe {
-            padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
         }
         .royal-gradient {
             background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+        }
+        .dark-hero-gradient {
+            background: linear-gradient(180deg, #0b1320 0%, #101e36 65%, #162b4d 100%);
         }
         .royal-glow {
             box-shadow: 0 4px 15px -2px rgba(21, 101, 192, 0.3);
         }
         .card-shadow {
-            box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col pb-safe select-none">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-safe select-none">
 
-    <!-- APP HEADER -->
-    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-            <!-- Secret Trigger Logo & Brand Name (Tap 5x) -->
-            <div onclick="handleSecretClick()" class="flex items-center gap-3 cursor-pointer active:scale-95 transition-transform" title="Ketuk 5 kali untuk masuk Admin">
-                <div class="w-10 h-10 rounded-2xl royal-gradient flex items-center justify-center text-white font-bold text-lg shadow-md royal-glow border border-blue-400/30">
-                    <i class="fa-solid fa-microchip text-base"></i>
-                </div>
-                <div>
+    <!-- DARK HERO HEADER & HERO BANNER (SEPERTI REFERENSI) -->
+    <header class="dark-hero-gradient text-white rounded-b-[28px] shadow-lg relative z-30">
+        <div class="max-w-md mx-auto px-4 pt-3.5 pb-5">
+            
+            <!-- Top Bar: Brand Logo (Tap 5x Admin), Sync Status & Quick Icons -->
+            <div class="flex items-center justify-between mb-3.5">
+                <!-- Secret Trigger Logo & Brand Name (Tap 5x) -->
+                <div onclick="handleSecretClick()" class="flex flex-col cursor-pointer active:scale-95 transition-transform" title="Ketuk 5 kali untuk masuk Admin">
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                            DAKA PAYMENT
-                        </h1>
-                        <span class="text-[9px] font-extrabold uppercase tracking-wider bg-blue-100 text-brand-600 border border-blue-200 px-1.5 py-0.2 rounded-md">STOK LCD</span>
+                        <span class="font-extrabold text-lg tracking-tight text-white leading-none">
+                            daka<span class="text-amber-400">payment</span>
+                        </span>
                     </div>
-                    <p class="text-[10px] text-slate-500 font-medium leading-none mt-0.5">Katalog Realtime Technical Part</p>
+                    <!-- Curved Smile Accent -->
+                    <div class="w-16 h-1.5 border-b-2 border-amber-400 rounded-full -mt-0.5 ml-1"></div>
+                </div>
+
+                <!-- Right Icons (Cloud Live Status, Admin Trigger, Quick WA Cart) -->
+                <div class="flex items-center gap-2.5">
+                    <div id="syncBadge" class="flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200 backdrop-blur-xs">
+                        <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="syncStatusText">Cloud Live</span>
+                    </div>
+
+                    <button id="adminNavBtn" onclick="openAdminPanelModal()" class="hidden w-8 h-8 rounded-full bg-amber-500 text-slate-900 flex items-center justify-center text-xs font-bold shadow-md active:scale-95" title="Panel Admin">
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+
+                    <button onclick="setQuickStockFilter('LIMIT')" class="relative w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" title="Stok Menipis">
+                        <i class="fa-regular fa-bell text-sm"></i>
+                        <span id="notifLimitBadge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-amber-500 text-slate-950 text-[9px] font-extrabold rounded-full flex items-center justify-center">!</span>
+                    </button>
+
+                    <a href="https://wa.me/6285831081204?text=Halo%20Admin%20Daka%20Payment,%20saya%20mau%20tanya%20stok%20LCD" target="_blank" class="relative w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" title="Chat WA Admin">
+                        <i class="fa-solid fa-cart-shopping text-sm"></i>
+                        <span id="headerReadyCount" class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 bg-amber-500 text-slate-950 text-[9px] font-extrabold rounded-full flex items-center justify-center">0</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- Header Sync Badge -->
-            <div class="flex items-center gap-2">
-                <div id="syncBadge" class="flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 border border-slate-300/60 text-slate-700">
-                    <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="syncStatusText">Cloud Live</span>
+            <!-- White Pill Search Bar (Sticky Feel inside Hero) -->
+            <div class="relative w-full mb-4">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="searchInput" oninput="filterProducts()" 
+                    placeholder="Cari LCD HP (iPhone 11, Samsung A51, Crown)..." 
+                    class="w-full bg-white text-slate-900 pl-10 pr-9 py-2.5 rounded-full text-xs font-medium placeholder-slate-400 outline-none shadow-md focus:ring-2 focus:ring-amber-400">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Hero Promo Banner (Big Deals Style) -->
+            <div class="relative rounded-2xl bg-gradient-to-r from-[#132544] via-[#1b3664] to-[#0f1f3a] border border-white/10 p-4 flex items-center justify-between overflow-hidden shadow-inner">
+                <!-- Background Decorative Glow -->
+                <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-blue-500/20 rounded-full blur-xl pointer-events-none"></div>
+                
+                <div class="z-10 max-w-[64%]">
+                    <span class="inline-block text-[9px] font-bold uppercase tracking-wider text-amber-400 mb-1">
+                        Stok Realtime Teknisi
+                    </span>
+                    <h2 class="text-base font-extrabold text-white leading-tight mb-1">
+                        Stok LCD Lengkap & Harga Grosir
+                    </h2>
+                    <p class="text-[10px] text-slate-300 mb-3 leading-snug">
+                        Garansi tes & pengiriman cepat langsung via WhatsApp Admin.
+                    </p>
+                    <button onclick="setQuickStockFilter('READY')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-slate-950 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">
+                        <span>Cek Stok Ready</span>
+                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
                 </div>
 
-                <button id="adminNavBtn" onclick="openAdminPanelModal()" class="hidden w-8 h-8 rounded-xl royal-gradient text-white flex items-center justify-center text-xs font-semibold shadow-md active:scale-95">
-                    <i class="fa-solid fa-sliders"></i>
-                </button>
+                <!-- Hero Graphic Icon / Illustration -->
+                <div class="z-10 flex flex-col items-center justify-center w-20 h-20 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs shrink-0 shadow-lg">
+                    <i class="fa-solid fa-mobile-screen-button text-3xl text-amber-400 mb-1"></i>
+                    <span class="text-[9px] font-bold text-slate-200 tracking-wide">ORIGINAL & CROWN</span>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- MAIN APP CONTAINER -->
-    <main class="flex-grow max-w-md w-full mx-auto px-3.5 py-3.5 flex flex-col gap-3.5">
+    <main class="flex-grow max-w-md w-full mx-auto px-4 pt-4 pb-4 flex flex-col gap-4">
 
-        <!-- STICKY SEARCH & FILTER BAR -->
-        <section class="flex flex-col gap-2.5 sticky top-[61px] z-30 bg-slate-100/95 py-1.5 backdrop-blur-md">
-            <!-- Search Bar -->
-            <div class="relative w-full">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" id="searchInput" oninput="filterProducts()" 
-                    placeholder="Cari Tipe HP (iPhone 11, Samsung A51, Crown)..." 
-                    class="w-full bg-white border border-slate-200 focus:border-brand-600 text-slate-900 pl-9 pr-8 py-2.5 rounded-xl text-xs placeholder-slate-400 outline-none transition-all shadow-xs focus:ring-2 focus:ring-brand-600/10">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
-                    <i class="fa-solid fa-xmark text-xs"></i>
+        <!-- CIRCULAR BRAND CATEGORIES (SEPERTI IKON KATEGORI BULAT DI REFERENSI) -->
+        <section>
+            <div class="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1 px-0.5 scroll-smooth">
+                <!-- Semua Merk -->
+                <button onclick="setBrandFilter('ALL')" data-brand="ALL" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-blue-100 border-2 border-brand-600 text-brand-600 flex items-center justify-center shadow-xs transition-all">
+                        <i class="fa-solid fa-border-all text-base"></i>
+                    </div>
+                    <span class="brand-label text-[10px] font-extrabold text-brand-600">Semua</span>
+                </button>
+
+                <!-- iPhone -->
+                <button onclick="setBrandFilter('iPhone')" data-brand="iPhone" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <i class="fa-brands fa-apple text-lg"></i>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">iPhone</span>
+                </button>
+
+                <!-- Samsung -->
+                <button onclick="setBrandFilter('Samsung')" data-brand="Samsung" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <i class="fa-solid fa-mobile-screen text-base"></i>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">Samsung</span>
+                </button>
+
+                <!-- Xiaomi -->
+                <button onclick="setBrandFilter('Xiaomi')" data-brand="Xiaomi" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <span class="font-extrabold text-xs tracking-tighter">MI</span>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">Xiaomi</span>
+                </button>
+
+                <!-- OPPO -->
+                <button onclick="setBrandFilter('OPPO')" data-brand="OPPO" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <span class="font-extrabold text-[10px]">OPPO</span>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">OPPO</span>
+                </button>
+
+                <!-- Vivo -->
+                <button onclick="setBrandFilter('Vivo')" data-brand="Vivo" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <span class="font-extrabold text-[11px]">vivo</span>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">Vivo</span>
+                </button>
+
+                <!-- Realme -->
+                <button onclick="setBrandFilter('Realme')" data-brand="Realme" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <span class="font-extrabold text-xs">R</span>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">Realme</span>
+                </button>
+
+                <!-- Infinix -->
+                <button onclick="setBrandFilter('Infinix')" data-brand="Infinix" class="brand-chip flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all">
+                        <i class="fa-solid fa-bolt text-sm"></i>
+                    </div>
+                    <span class="brand-label text-[10px] font-semibold text-slate-600">Infinix</span>
                 </button>
             </div>
+        </section>
 
-            <!-- Brand Filter Horizontal Scroll Chips -->
-            <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 scroll-smooth">
-                <button onclick="setBrandFilter('ALL')" class="brand-chip active-chip px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap royal-gradient text-white royal-glow">
-                    Semua Merk
-                </button>
-                <button onclick="setBrandFilter('iPhone')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    iPhone
-                </button>
-                <button onclick="setBrandFilter('Samsung')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    Samsung
-                </button>
-                <button onclick="setBrandFilter('Xiaomi')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    Xiaomi/Poco
-                </button>
-                <button onclick="setBrandFilter('OPPO')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    OPPO
-                </button>
-                <button onclick="setBrandFilter('Vivo')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    Vivo
-                </button>
-                <button onclick="setBrandFilter('Realme')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    Realme
-                </button>
-                <button onclick="setBrandFilter('Infinix')" class="brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs">
-                    Infinix
-                </button>
-            </div>
+        <!-- SECTION HEADER ("Recommended for You" Style + Filter Stok) -->
+        <section class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Katalog Stok LCD</h2>
+                    <p class="text-[10px] text-slate-500">Menampilkan <b id="productCount" class="text-brand-600">0</b> tipe tersedia</p>
+                </div>
 
-            <!-- Filter Status Pill Bar -->
-            <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
                 <div class="flex items-center gap-1.5">
-                    <span class="font-medium text-slate-600">Filter Stok:</span>
-                    <select id="stockFilter" onchange="filterProducts()" class="bg-white border border-slate-200 text-slate-700 text-[11px] rounded-lg px-2 py-0.5 outline-none font-semibold focus:border-brand-600 shadow-xs">
-                        <option value="ALL">Semua Unit</option>
+                    <select id="stockFilter" onchange="filterProducts()" class="bg-white border border-slate-200 text-slate-700 text-[11px] rounded-full px-3 py-1.5 outline-none font-semibold focus:border-brand-600 shadow-xs">
+                        <option value="ALL">Semua Stok</option>
                         <option value="READY">Ready Stok</option>
                         <option value="LIMIT">Sisa Tipis (≤3)</option>
                         <option value="EMPTY">Habis / Indent</option>
                     </select>
                 </div>
-                <div>Tersedia: <b id="productCount" class="text-brand-600 font-extrabold">0</b> tipe</div>
             </div>
-        </section>
 
-        <!-- PRODUCT CATALOG (MOBILE 2-COLUMN GRID) -->
-        <section>
-            <div id="productGrid" class="grid grid-cols-2 gap-2.5">
+            <!-- PRODUCT CATALOG (MOBILE 2-COLUMN CLEAN E-COMMERCE GRID) -->
+            <div id="productGrid" class="grid grid-cols-2 gap-3">
                 <!-- Dynamic Content Rendered Here -->
             </div>
 
             <!-- Empty State -->
-            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center text-slate-400">
-                <div class="w-14 h-14 rounded-2xl bg-slate-200/70 border border-slate-300 flex items-center justify-center text-2xl text-slate-500 mb-2">
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-14 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/80">
+                <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl text-slate-400 mb-2">
                     <i class="fa-solid fa-box-open text-brand-600/60"></i>
                 </div>
-                <h3 class="text-slate-700 font-bold text-xs mb-1">Stok Tidak Ditemukan</h3>
+                <h3 class="text-slate-800 font-bold text-xs mb-1">Stok Tidak Ditemukan</h3>
                 <p class="text-[10px] text-slate-500 max-w-[200px]">Coba ubah kata kunci pencarian atau pilih merk HP lain.</p>
             </div>
         </section>
     </main>
 
-    <!-- MOBILE BOTTOM NAVIGATION BAR -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-slate-200/90 backdrop-blur-lg shadow-lg">
-        <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-2 text-center">
-            <button onclick="resetAllFilters()" class="flex flex-col items-center justify-center py-1 text-brand-600 font-bold transition-transform active:scale-95">
-                <i class="fa-solid fa-store text-base mb-0.5"></i>
-                <span class="text-[10px]">Katalog</span>
-            </button>
-            <button onclick="setQuickStockFilter('READY')" class="flex flex-col items-center justify-center py-1 text-slate-500 hover:text-emerald-600 font-medium transition-transform active:scale-95">
-                <i class="fa-solid fa-boxes-stacked text-base mb-0.5"></i>
-                <span class="text-[10px]">Stok Ready</span>
-            </button>
-            <button onclick="focusSearchInput()" class="flex flex-col items-center justify-center py-1 text-slate-500 hover:text-brand-600 font-medium transition-transform active:scale-95">
-                <i class="fa-solid fa-magnifying-glass text-base mb-0.5"></i>
-                <span class="text-[10px]">Cari LCD</span>
+    <!-- MOBILE BOTTOM NAVIGATION BAR (FOKUS HOME & WA ADMIN) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200/90 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <div class="max-w-md mx-auto grid grid-cols-2 px-4 py-2 text-center">
+            <button onclick="resetAllFilters()" class="flex flex-col items-center justify-center py-0.5 text-amber-500 font-bold transition-transform active:scale-95">
+                <i class="fa-solid fa-house text-base mb-0.5"></i>
+                <span class="text-[10px]">Home</span>
             </button>
             <!-- Direct WA Admin Inquiry Button -->
-            <a href="https://wa.me/6285831081204?text=Halo%20Admin%20Daka%20Payment,%20saya%20mau%20tanya%20stok%20LCD" target="_blank" class="flex flex-col items-center justify-center py-1 text-emerald-600 hover:text-emerald-700 font-bold transition-transform active:scale-95">
-                <i class="fa-brands fa-whatsapp text-lg mb-0.5"></i>
+            <a href="https://wa.me/6285831081204?text=Halo%20Admin%20Daka%20Payment,%20saya%20mau%20tanya%20stok%20LCD" target="_blank" class="flex flex-col items-center justify-center py-0.5 text-slate-600 hover:text-emerald-600 font-semibold transition-transform active:scale-95">
+                <i class="fa-brands fa-whatsapp text-base mb-0.5 text-emerald-600"></i>
                 <span class="text-[10px]">WA Admin</span>
             </a>
         </div>
     </nav>
 
-    <!-- SECRET ADMIN AUTH MODAL -->
+    <!-- SECRET ADMIN AUTH MODAL (TIDAK DIUBAH) -->
     <div id="adminAuthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
             <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
@@ -275,7 +347,7 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL DRAWER -->
+    <!-- ADMIN PANEL DRAWER (TIDAK DIUBAH) -->
     <div id="adminPanelModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex flex-col">
         <!-- Admin Header Mobile -->
         <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
@@ -345,7 +417,7 @@
         </div>
     </div>
 
-    <!-- MODAL ADD / EDIT PRODUCT -->
+    <!-- MODAL ADD / EDIT PRODUCT (TIDAK DIUBAH) -->
     <div id="productFormModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
         <div class="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeProductFormModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-700 p-2">
@@ -404,7 +476,7 @@
         </div>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS (CUSTOM DIALOG) -->
+    <!-- MODAL KONFIRMASI HAPUS (CUSTOM DIALOG - TIDAK DIUBAH) -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-xs text-center shadow-2xl relative">
             <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3">
@@ -442,25 +514,37 @@
         // URL Google Apps Script Database Baru
         const GAS_URL = "https://script.google.com/macros/s/AKfycbyM0-Wzc2iAEt7zaXWKqjWt2AicXu3PuAfgq6qy86duxiiqZvy5AN28o8UxGUtJ7TYiMA/exec";
 
-        // Fitur Pemesanan via WA + Otomatis Potong Stok 1 Unit
+        // Tracking frekuensi pencarian / pembelian lokal agar produk populer naik ke paling atas
+        let popularityScores = JSON.parse(localStorage.getItem('daka_popularity_scores') || '{}');
+        function boostPopularity(id, weight = 1) {
+            if (!id) return;
+            popularityScores[id] = (popularityScores[id] || 0) + weight;
+            localStorage.setItem('daka_popularity_scores', JSON.stringify(popularityScores));
+        }
+
+        // Fitur Pemesanan via WA + Otomatis Potong Stok 1 Unit (Tanpa Ter-reset Cloud Fetch)
         function orderViaWA(id, isIndent = false) {
             const item = products.find(p => p.id === id);
             if (!item) return;
 
-            // Jika produk ready stok, kurangi stok 1 unit di aplikasi dan sync ke database
+            // Naikkan skor popularitas produk yang diklik beli
+            boostPopularity(item.id, 3);
+
+            // Jika produk ready stok, kurangi stok 1 unit secara permanen dan kunci sementara agar tidak tertimpa fetch lama
             if (item.stock > 0 && !isIndent) {
+                lastEditTime = Date.now();
+                isSavingToGAS = true;
                 item.stock = Math.max(0, Number(item.stock) - 1);
                 saveProductsToLocal();
                 pushProductToCloud(item);
-                syncToGAS();
                 renderCatalog();
                 if (isAdminLoggedIn) renderAdminTable();
-                showToast(`Pesan berhasil! Stok ${item.name} berkurang 1 (Sisa: ${item.stock})`, 'success');
+                showToast(`Pesanan diproses! Stok ${item.name} berkurang 1 (Sisa: ${item.stock})`, 'success');
             }
 
             const formattedPrice = formatRupiah(item.price);
             const statusText = isIndent ? "INDENT / PRE-ORDER" : "READY STOK";
-            const text = `Halo Admin Daka Payment, saya mau pesan LCD:\n\n*Produk:* ${item.name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n*Sisa Stok Saat Ini:* ${item.stock} unit\n\nApakah stok masih tersedia? Terima kasih.`;
+            const text = `Halo Admin Daka Payment, saya mau beli LCD:\n\n*Produk:* ${item.name}\n*Harga:* Rp ${formattedPrice}\n*Status:* ${statusText}\n*Sisa Stok Saat Ini:* ${item.stock} unit\n\nApakah pesanan bisa langsung diproses? Terima kasih.`;
             const encodedText = encodeURIComponent(text);
             const cleanNumber = '6285831081204'; // Dedicated WA Admin Daka Payment
             window.open(`https://wa.me/${cleanNumber}?text=${encodedText}`, '_blank');
@@ -556,24 +640,30 @@
 
         // --- GOOGLE APPS SCRIPT SYNC ---
         async function fetchFromGAS() {
-            if (!GAS_URL || isSavingToGAS || (Date.now() - lastEditTime < 4000)) return;
+            // Cegah fetch menimpa perubahan lokal yang baru saja terjadi (jeda 10 detik)
+            if (!GAS_URL || isSavingToGAS || (Date.now() - lastEditTime < 10000)) return;
             try {
                 const res = await fetch(GAS_URL + '?t=' + Date.now());
                 const data = await res.json();
+                // Double check setelah await selesai, pastikan user tidak baru saja mengklik Beli/Edit
+                if (isSavingToGAS || (Date.now() - lastEditTime < 10000)) return;
+
                 if (Array.isArray(data)) {
-                    const cloudStr = JSON.stringify(data);
+                    const normalized = data.map(item => ({
+                        id: String(item.id || ('lcd-' + Math.random())),
+                        name: String(item.name || ''),
+                        brand: String(item.brand || 'Lainnya'),
+                        quality: String(item.quality || ''),
+                        price: Number(item.price) || 0,
+                        stock: Number(item.stock) || 0,
+                        notes: String(item.notes || '')
+                    }));
+                    
+                    const cloudStr = JSON.stringify(normalized);
                     const localStr = JSON.stringify(products);
                     
                     if (cloudStr !== localStr) {
-                        products = data.map(item => ({
-                            id: String(item.id || ('lcd-' + Math.random())),
-                            name: String(item.name || ''),
-                            brand: String(item.brand || 'Lainnya'),
-                            quality: String(item.quality || ''),
-                            price: Number(item.price) || 0,
-                            stock: Number(item.stock) || 0,
-                            notes: String(item.notes || '')
-                        }));
+                        products = normalized;
                         saveProductsToLocal();
                         renderCatalog();
                         if (isAdminLoggedIn) renderAdminTable();
@@ -603,7 +693,7 @@
                 console.error("Gagal simpan ke GAS:", e);
                 updateSyncBadge(false, "Error Sync");
             } finally {
-                setTimeout(() => { isSavingToGAS = false; }, 3000);
+                setTimeout(() => { isSavingToGAS = false; }, 5000);
             }
         }
 
@@ -615,6 +705,7 @@
                     const colRef = collection(window.db, 'artifacts', window.fbAppId, 'public', 'data', 'lcd_products');
                     
                     onSnapshot(colRef, (snapshot) => {
+                        if (isSavingToGAS || (Date.now() - lastEditTime < 8000)) return;
                         if (!snapshot.empty) {
                             const cloudProducts = [];
                             snapshot.forEach(docSnap => {
@@ -640,6 +731,7 @@
         };
 
         async function pushProductToCloud(product) {
+            lastEditTime = Date.now();
             if (window.db && window.auth?.currentUser) {
                 try {
                     const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
@@ -674,9 +766,9 @@
             if (!badge || !dot || !textEl) return;
             textEl.innerText = text;
             if (isOnline) {
-                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
             } else {
-                dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
             }
         }
 
@@ -922,10 +1014,16 @@
         function setBrandFilter(brand) {
             currentBrandFilter = brand;
             document.querySelectorAll('.brand-chip').forEach(btn => {
-                if (btn.innerText.includes(brand) || (brand === 'ALL' && btn.innerText.includes('Semua'))) {
-                    btn.className = "brand-chip active-chip px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap royal-gradient text-white royal-glow";
+                const btnBrand = btn.getAttribute('data-brand');
+                const circle = btn.querySelector('.brand-circle');
+                const label = btn.querySelector('.brand-label');
+
+                if (btnBrand === brand) {
+                    circle.className = "brand-circle w-12 h-12 rounded-full bg-blue-100 border-2 border-brand-600 text-brand-600 flex items-center justify-center shadow-sm transition-all scale-105";
+                    label.className = "brand-label text-[10px] font-extrabold text-brand-600";
                 } else {
-                    btn.className = "brand-chip px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200 text-slate-600 active:bg-slate-200 shadow-xs";
+                    circle.className = "brand-circle w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-xs transition-all";
+                    label.className = "brand-label text-[10px] font-semibold text-slate-600";
                 }
             });
             renderCatalog();
@@ -943,14 +1041,37 @@
             if (searchVal.length > 0) clearBtn.classList.remove('hidden');
             else clearBtn.classList.add('hidden');
 
-            renderCatalog();
+            renderCatalog(true);
         }
 
-        function renderCatalog() {
+        function getBrandIcon(brand) {
+            const b = (brand || '').toLowerCase();
+            if (b.includes('iphone') || b.includes('apple')) return '<i class="fa-brands fa-apple text-xl text-slate-800"></i>';
+            if (b.includes('samsung')) return '<i class="fa-solid fa-mobile-screen text-lg text-blue-600"></i>';
+            if (b.includes('xiaomi') || b.includes('poco')) return '<span class="font-extrabold text-xs text-orange-500">MI</span>';
+            if (b.includes('oppo')) return '<span class="font-extrabold text-[10px] text-emerald-600">OPPO</span>';
+            if (b.includes('vivo')) return '<span class="font-extrabold text-[11px] text-sky-600">vivo</span>';
+            if (b.includes('realme')) return '<span class="font-extrabold text-xs text-amber-500">R</span>';
+            if (b.includes('infinix')) return '<i class="fa-solid fa-bolt text-base text-emerald-500"></i>';
+            return '<i class="fa-solid fa-microchip text-lg text-brand-600"></i>';
+        }
+
+        function renderCatalog(isFromSearch = false) {
             const grid = document.getElementById('productGrid');
             const emptyState = document.getElementById('emptyState');
             const searchKey = document.getElementById('searchInput').value.toLowerCase().trim();
             const stockStatusFilter = document.getElementById('stockFilter').value;
+
+            // Update header quick counters
+            const readyCount = products.filter(p => p.stock > 0).length;
+            const limitCount = products.filter(p => p.stock > 0 && p.stock <= 3).length;
+            const headerReadyEl = document.getElementById('headerReadyCount');
+            const notifLimitEl = document.getElementById('notifLimitBadge');
+            if (headerReadyEl) headerReadyEl.innerText = readyCount;
+            if (notifLimitEl) {
+                if (limitCount > 0) notifLimitEl.classList.remove('hidden');
+                else notifLimitEl.classList.add('hidden');
+            }
 
             const filtered = products.filter(p => {
                 if (currentBrandFilter !== 'ALL' && p.brand.toLowerCase() !== currentBrandFilter.toLowerCase()) {
@@ -964,9 +1085,20 @@
                     const matchName = p.name.toLowerCase().includes(searchKey);
                     const matchBrand = p.brand.toLowerCase().includes(searchKey);
                     const matchQuality = p.quality.toLowerCase().includes(searchKey);
-                    return matchName || matchBrand || matchQuality;
+                    const isMatch = matchName || matchBrand || matchQuality;
+                    if (isMatch && isFromSearch && searchKey.length >= 3) {
+                        boostPopularity(p.id, 1);
+                    }
+                    return isMatch;
                 }
                 return true;
+            });
+
+            // Urutkan produk paling sering dicari / dibeli ke posisi paling atas
+            filtered.sort((a, b) => {
+                const scoreA = popularityScores[a.id] || 0;
+                const scoreB = popularityScores[b.id] || 0;
+                return scoreB - scoreA;
             });
 
             document.getElementById('productCount').innerText = filtered.length;
@@ -982,53 +1114,72 @@
             emptyState.classList.remove('flex');
 
             grid.innerHTML = filtered.map(item => {
-                let stockBadgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
-                let stockText = `Ready (${item.stock})`;
+                let stockPillClass = "bg-emerald-500 text-white";
+                let stockPillText = `Stok ${item.stock}`;
                 
                 if (item.stock <= 0) {
-                    stockBadgeClass = "bg-red-50 text-red-700 border-red-200";
-                    stockText = "Habis";
+                    stockPillClass = "bg-red-500 text-white";
+                    stockPillText = "Habis";
                 } else if (item.stock <= 3) {
-                    stockBadgeClass = "bg-amber-50 text-amber-700 border-amber-200";
-                    stockText = `Sisa ${item.stock}`;
+                    stockPillClass = "bg-amber-500 text-slate-950";
+                    stockPillText = `Sisa ${item.stock}`;
                 }
 
                 return `
-                    <div class="bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col justify-between active:scale-[0.98] transition-transform card-shadow hover:border-slate-300">
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-2.5 flex flex-col justify-between card-shadow hover:border-slate-300 transition-all">
                         <div>
-                            <div class="flex items-center justify-between gap-1 mb-2">
-                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 truncate max-w-[55%]">
+                            <!-- Product Thumbnail Area (Clean Gray Box Like Reference) -->
+                            <div class="relative w-full h-24 rounded-xl bg-slate-100/90 border border-slate-200/50 flex flex-col items-center justify-center mb-2.5 overflow-hidden">
+                                <!-- Brand Tag Top-Left -->
+                                <span class="absolute top-1.5 left-1.5 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/90 text-slate-700 shadow-2xs">
                                     ${escapeHtml(item.brand)}
                                 </span>
-                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${stockBadgeClass} shrink-0">
-                                    ${stockText}
+
+                                <!-- Quality Badge Top-Right -->
+                                <span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white text-slate-400 flex items-center justify-center text-[10px] shadow-2xs" title="${escapeHtml(item.quality)}">
+                                    <i class="fa-solid fa-shield-halved text-brand-600"></i>
+                                </span>
+
+                                <!-- Center Visual Icon -->
+                                <div class="w-11 h-11 rounded-2xl bg-white shadow-xs flex items-center justify-center mb-1">
+                                    ${getBrandIcon(item.brand)}
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-500 px-2 truncate max-w-full">
+                                    ${escapeHtml(item.quality)}
                                 </span>
                             </div>
 
-                            <h3 class="font-bold text-slate-900 text-xs leading-tight line-clamp-2 mb-1.5">
+                            <!-- Product Title -->
+                            <h3 class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 mb-1 min-h-[32px]">
                                 ${escapeHtml(item.name)}
                             </h3>
-                            
-                            <div class="inline-block bg-blue-50 text-brand-600 text-[10px] px-2 py-0.5 rounded-md border border-blue-100 font-semibold mb-2">
-                                ${escapeHtml(item.quality)}
-                            </div>
                         </div>
 
-                        <div class="border-t border-slate-100 pt-2 mt-auto">
-                            <div class="mb-2">
-                                <p class="text-[9px] text-slate-400 font-medium leading-none">Harga Jual</p>
-                                <p class="text-xs font-extrabold text-slate-900 tracking-tight mt-0.5">
-                                    <span class="text-[10px] text-brand-600 font-bold">Rp</span> ${formatRupiah(item.price)}
-                                </p>
+                        <!-- Price, Stock Pill & Direct Buy Button -->
+                        <div class="pt-1.5 mt-auto">
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-950 tracking-tight">
+                                        Rp ${formatRupiah(item.price)}
+                                    </p>
+                                    <p class="text-[9px] text-slate-400 truncate max-w-[85px]">
+                                        ${escapeHtml(item.notes || 'Garansi Tes')}
+                                    </p>
+                                </div>
+
+                                <!-- Orange/Status Pill Like Reference Discount Badge -->
+                                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${stockPillClass} shrink-0 shadow-2xs">
+                                    ${stockPillText}
+                                </span>
                             </div>
 
                             ${item.stock > 0 ? `
-                                <button onclick="orderViaWA('${item.id}')" class="w-full py-1.5 royal-gradient active:opacity-90 text-white font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 shadow-md">
+                                <button onclick="orderViaWA('${item.id}')" class="w-full py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-slate-950 font-extrabold text-[11px] rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
                                     <i class="fa-brands fa-whatsapp text-xs"></i>
-                                    <span>Pesan</span>
+                                    <span>Beli Sekarang</span>
                                 </button>
                             ` : `
-                                <button onclick="orderViaWA('${item.id}', true)" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
+                                <button onclick="orderViaWA('${item.id}', true)" class="w-full py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 border border-slate-200">
                                     <i class="fa-solid fa-clock-rotate-left text-amber-600 text-[10px]"></i>
                                     <span>Indent WA</span>
                                 </button>
